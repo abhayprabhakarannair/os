@@ -1,6 +1,4 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
-# Modules every device's image gets. Each device recipe pulls this in with
-# `- from-file: common/base.yml`.
 modules:
-  - type: signing # signing policy and public key, so `bootc switch --enforce-container-sigpolicy` works
+  - type: signing

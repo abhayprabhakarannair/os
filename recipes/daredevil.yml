@@ -1,13 +1,10 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image: ghcr.io/abhayprabhakarannair/daredevil
 name: daredevil
-description: OS image for daredevil, on Universal Blue's base-main.
+description: OS image for daredevil.
 
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
 modules:
-  # daredevil-only modules go above this line
-
   - from-file: common/base.yml

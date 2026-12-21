@@ -1,10 +1,9 @@
 name: bluebuild
 on:
   schedule:
-    - cron:
-        "00 06 * * *" # daily, after Universal Blue's images build
+    - cron: "00 06 * * *"
   push:
-    branches: [main] # PR branches build once, from pull_request
+    branches: [main]
     paths-ignore:
       - "**.md"
 
@@ -25,7 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         recipe:
-          # one image per device
           - daredevil.yml
     steps:
       - name: Build Custom Image
