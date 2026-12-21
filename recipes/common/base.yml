@@ -14,5 +14,15 @@ modules:
       packages:
         - mise
         - fastfetch
+        - tailscale
+        - syncthing
+
+  - type: systemd
+    system:
+      enabled:
+        - tailscaled.service
+    user:
+      enabled:
+        - syncthing.service
 
   - type: signing
