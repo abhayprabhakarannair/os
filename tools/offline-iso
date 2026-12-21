@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+device=${1:?usage: tools/offline-iso <device> [output-dir]}
+out=$(realpath -m "${2:-out}")
+image=ghcr.io/abhayprabhakarannair/$device:latest
+
+mkdir -p "$out"
+config=$(mktemp)
+trap 'rm -f "$config"' EXIT
+cat > "$config" <<EOF
+[customizations.installer.kickstart]
+contents = """
+%post --erroronfail
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $image
+%end
+"""
+EOF
+chmod 644 "$config"
+
+sudo podman pull "$image"
+sudo podman run --rm -it --privileged --pull=newer \
+    --security-opt label=type:unconfined_t \
+    -v "$config":/config.toml:ro \
+    -v "$out":/output \
+    -v /var/lib/containers/storage:/var/lib/containers/storage \
+    quay.io/centos-bootc/bootc-image-builder:latest \
+    --type anaconda-iso --rootfs btrfs --use-librepo=True \
+    "$image"
+
+sudo mv "$out/bootiso/install.iso" "$out/$device-offline.iso"
+sudo rm -rf "$out/bootiso" "$out/manifest-anaconda-iso.json"
+sudo chown "$(id -u):$(id -g)" "$out/$device-offline.iso"
+echo "$out/$device-offline.iso"
