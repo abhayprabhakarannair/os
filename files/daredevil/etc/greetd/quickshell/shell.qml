@@ -10,11 +10,12 @@ import Quickshell.Services.Greetd
 ShellRoot {
   id: root
 
-  readonly property color background: "#1e1e2e"
-  readonly property color surface: "#313244"
-  readonly property color foreground: "#cdd6f4"
-  readonly property color muted: "#7f849c"
-  readonly property color error: "#f38ba8"
+  readonly property color background: "#191724"
+  readonly property color surface: "#26233a"
+  readonly property color foreground: "#e0def4"
+  readonly property color muted: "#6e6a86"
+  readonly property color accent: "#c4a7e7"
+  readonly property color error: "#eb6f92"
   readonly property string font: "Inter"
   readonly property string iconFont: "Symbols Nerd Font"
 
@@ -154,6 +155,7 @@ ShellRoot {
               font.pointSize: 14
               passwordCharacter: "•"
               readOnly: lock.busy
+              selectionColor: root.accent
               text: root.password
 
               onAccepted: root.authenticate()
@@ -169,7 +171,7 @@ ShellRoot {
             }
 
             Text {
-              color: root.failed ? root.error : root.foreground
+              color: root.failed ? root.error : root.accent
               font.family: root.iconFont
               font.pointSize: 16
               text: lock.busy ? "\u{f033e}" : "\u{f0142}"
@@ -214,7 +216,7 @@ ShellRoot {
           Text {
             required property var modelData
 
-            color: action.containsMouse ? root.foreground : root.muted
+            color: action.containsMouse ? root.accent : root.muted
             font.family: root.iconFont
             font.pointSize: 18
             text: modelData.icon

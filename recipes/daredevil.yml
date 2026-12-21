@@ -7,13 +7,13 @@ base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
 stages:
-  - name: omde-logind
+  - name: qml-plugins
     from: ghcr.io/ublue-os/base-main:latest
     modules:
       - type: dnf
         repos:
-          copr:
-            - errornointernet/quickshell
+          files:
+            - quickshell.repo
         install:
           install-weak-deps: false
           packages:
@@ -21,20 +21,26 @@ stages:
             - cmake
             - ninja-build
             - gcc-c++
+            - cargo
+            - rust
 
       - type: script
         scripts:
-          - omde-logind.sh
+          - qml-plugins.sh
 
 modules:
   - from-file: common/base.yml
 
   - type: dnf
     repos:
-      copr:
-        - errornointernet/quickshell
-        - scottames/ghostty
-        - seaweed/xdg-desktop-portal-termfilechooser
+      cleanup: true
+      files:
+        - terra.repo
+        - quickshell.repo
+        - ghostty.repo
+        - hyprpicker.repo
+        - wl-clip-persist.repo
+        - termfilechooser.repo
     install:
       packages:
         - mango
@@ -43,15 +49,28 @@ modules:
         - greetd
         - gnome-keyring
         - gnome-keyring-pam
-        - cliphist
-        - wl-clipboard
+        - grim
         - slurp
+        - satty
+        - hyprpicker
+        - wl-clipboard
+        - wl-clip-persist
+        - cliphist
+        - brightnessctl
+        - libnotify
+        - qalculate
+        - unicode-emoji
+        - tesseract
+        - tesseract-langpack-eng
+        - wf-recorder
+        - yazi
         - xdg-desktop-portal
         - xdg-desktop-portal-wlr
         - xdg-desktop-portal-gtk
         - xdg-desktop-portal-termfilechooser
         - papirus-icon-theme
         - adw-gtk3-theme
+        - bibata-cursor-theme
 
   - type: files
     files:
@@ -59,9 +78,9 @@ modules:
         destination: /
 
   - type: copy
-    from: omde-logind
-    src: /out/usr/lib64/qt6/qml/OMDE
-    dest: /usr/lib64/qt6/qml/OMDE
+    from: qml-plugins
+    src: /out/usr/lib64/qt6/qml/Shell
+    dest: /usr/lib64/qt6/qml/Shell
 
   - type: dnf
     install:

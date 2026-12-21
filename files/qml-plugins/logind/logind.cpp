@@ -92,7 +92,7 @@ void Logind::acquireInhibitor() {
 	this->mInhibitRetry.stop();
 
 	auto call = managerCall("Inhibit");
-	call << QStringLiteral("sleep") << QStringLiteral("omde")
+	call << QStringLiteral("sleep") << QStringLiteral("quickshell")
 	     << QStringLiteral("Lock the screen before sleep") << QStringLiteral("delay");
 
 	const auto generation = this->mInhibitGeneration;
