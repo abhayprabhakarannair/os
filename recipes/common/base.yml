@@ -6,4 +6,13 @@ modules:
       - source: common
         destination: /
 
+  - type: dnf
+    repos:
+      copr:
+        - jdxcode/mise
+    install:
+      packages:
+        - mise
+        - fastfetch
+
   - type: signing
