@@ -1,10 +1,10 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-name: os
-description: Personal Fedora Atomic base image for all my devices, on Universal Blue's base-main.
+name: daredevil
+description: OS image for daredevil.
 
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
 modules:
-  - type: signing
+  - from-file: common/base.yml
