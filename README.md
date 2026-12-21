@@ -10,7 +10,7 @@ Images for my devices, built with [BlueBuild](https://blue-build.org).
 
 Write the device's ISO to a USB stick and boot it. It needs internet while installing, and switches to the signed image before the first boot. Rebuild it from Actions → iso → Run workflow.
 
-Offline installer, built locally (about 3 GB, too big for a GitHub release):
+Offline installer, built locally with image-builder (about 4.5 GB, too big for a GitHub release):
 
 ```bash
 tools/offline-iso daredevil

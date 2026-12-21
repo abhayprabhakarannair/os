@@ -1,34 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
 device=${1:?usage: tools/offline-iso <device> [output-dir]}
-out=$(realpath -m "${2:-out}")
+repo=$(cd "$(dirname "$0")/.." && pwd)
+out=$(realpath -m "${2:-$repo/out}")
 image=ghcr.io/abhayprabhakarannair/$device:latest
+installer=localhost/os-installer:$device
+
+podman pull "$image"
+fedora=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "$image" | cut -d. -f1)
+
+podman build --pull=newer \
+    --build-arg FEDORA="$fedora" \
+    --build-arg IMAGE="$image" \
+    -t "$installer" \
+    "$repo/installer"
 
 mkdir -p "$out"
-config=$(mktemp)
-trap 'rm -f "$config"' EXIT
-cat > "$config" <<EOF
-[customizations.installer.kickstart]
-contents = """
-%post --erroronfail
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $image
-%end
-"""
-EOF
-chmod 644 "$config"
-
-sudo podman pull "$image"
-sudo podman run --rm -it --privileged --pull=newer \
+podman run --rm -it --privileged --pull=newer \
     --security-opt label=type:unconfined_t \
-    -v "$config":/config.toml:ro \
     -v "$out":/output \
     -v /var/lib/containers/storage:/var/lib/containers/storage \
-    quay.io/centos-bootc/bootc-image-builder:latest \
-    --type anaconda-iso --rootfs btrfs --use-librepo=True \
-    "$image"
+    ghcr.io/osbuild/image-builder-cli:latest \
+    build \
+    --output-dir /output \
+    --output-name "$device-offline" \
+    --bootc-ref "$installer" \
+    --bootc-installer-payload-ref "$image" \
+    --bootc-default-fs btrfs \
+    generic-iso
 
-sudo mv "$out/bootiso/install.iso" "$out/$device-offline.iso"
-sudo rm -rf "$out/bootiso" "$out/manifest-anaconda-iso.json"
-sudo chown "$(id -u):$(id -g)" "$out/$device-offline.iso"
-echo "$out/$device-offline.iso"
+chown -R "${SUDO_UID:-0}:${SUDO_GID:-0}" "$out"
+find "$out" -name '*.iso'
