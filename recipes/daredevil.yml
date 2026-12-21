@@ -8,3 +8,18 @@ image-version: latest
 
 modules:
   - from-file: common/base.yml
+
+  - type: files
+    files:
+      - source: daredevil
+        destination: /
+
+  - type: dnf
+    install:
+      packages:
+        - fprintd
+        - fprintd-pam
+
+  - type: script
+    scripts:
+      - fingerprint.sh
