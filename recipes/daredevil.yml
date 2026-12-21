@@ -6,19 +6,73 @@ description: OS image for daredevil.
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
+stages:
+  - name: omde-logind
+    from: ghcr.io/ublue-os/base-main:latest
+    modules:
+      - type: dnf
+        repos:
+          copr:
+            - errornointernet/quickshell
+        install:
+          install-weak-deps: false
+          packages:
+            - quickshell-git
+            - cmake
+            - ninja-build
+            - gcc-c++
+
+      - type: script
+        scripts:
+          - omde-logind.sh
+
 modules:
   - from-file: common/base.yml
+
+  - type: dnf
+    repos:
+      copr:
+        - errornointernet/quickshell
+        - scottames/ghostty
+        - seaweed/xdg-desktop-portal-termfilechooser
+    install:
+      packages:
+        - mango
+        - quickshell-git
+        - ghostty
+        - greetd
+        - gnome-keyring
+        - gnome-keyring-pam
+        - cliphist
+        - wl-clipboard
+        - slurp
+        - xdg-desktop-portal
+        - xdg-desktop-portal-wlr
+        - xdg-desktop-portal-gtk
+        - xdg-desktop-portal-termfilechooser
+        - papirus-icon-theme
+        - adw-gtk3-theme
 
   - type: files
     files:
       - source: daredevil
         destination: /
 
+  - type: copy
+    from: omde-logind
+    src: /out/usr/lib64/qt6/qml/OMDE
+    dest: /usr/lib64/qt6/qml/OMDE
+
   - type: dnf
     install:
       packages:
         - fprintd
         - fprintd-pam
+
+  - type: systemd
+    system:
+      enabled:
+        - greetd.service
 
   - type: script
     scripts:
