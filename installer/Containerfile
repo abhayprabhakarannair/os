@@ -32,8 +32,10 @@ grub2:
       initrd: \${initrdpath}
 EOT
 
+COPY image /usr/share/os-installer/image
+
 COPY <<EOT /usr/share/anaconda/interactive-defaults.ks
-bootc --source-imgref containers-storage:${IMAGE} --target-imgref ${IMAGE}
+bootc --source-imgref oci:/usr/share/os-installer/image:latest --target-imgref ${IMAGE}
 %post --erroronfail
 bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE}
 %end

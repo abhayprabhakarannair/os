@@ -8,17 +8,24 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "${2:-$repo/out}")
 image=ghcr.io/abhayprabhakarannair/$device:latest
 installer=localhost/os-installer:$device
+context=$out/$device-context
 
 podman pull "$image"
 fedora=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "$image" | cut -d. -f1)
+
+# OCI layout, not containers-storage: the latter is staged through the live installer's RAM.
+rm -rf "$context"
+mkdir -p "$context"
+cp "$repo/installer/Containerfile" "$context/"
+skopeo copy --dest-compress-format zstd "containers-storage:$image" "oci:$context/image:latest"
 
 podman build --pull=newer \
     --build-arg FEDORA="$fedora" \
     --build-arg IMAGE="$image" \
     -t "$installer" \
-    "$repo/installer"
+    "$context"
+rm -rf "$context"
 
-mkdir -p "$out"
 podman run --rm -it --privileged --pull=newer \
     --security-opt label=type:unconfined_t \
     -v "$out":/output \
@@ -28,7 +35,6 @@ podman run --rm -it --privileged --pull=newer \
     --output-dir /output \
     --output-name "$device-offline" \
     --bootc-ref "$installer" \
-    --bootc-installer-payload-ref "$image" \
     --bootc-default-fs btrfs \
     generic-iso
 
