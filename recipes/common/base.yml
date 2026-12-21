@@ -16,6 +16,7 @@ modules:
         - fastfetch
         - tailscale
         - syncthing
+        - chezmoi
         - rsms-inter-fonts
         - google-noto-sans-fonts
         - google-noto-color-emoji-fonts
