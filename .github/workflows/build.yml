@@ -4,6 +4,7 @@ on:
     - cron:
         "00 06 * * *" # daily, after Universal Blue's images build
   push:
+    branches: [main] # PR branches build once, from pull_request
     paths-ignore:
       - "**.md"
 
