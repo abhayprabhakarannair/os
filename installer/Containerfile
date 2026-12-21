@@ -22,14 +22,14 @@ RUN dnf -y install \
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
 RUN mkdir -p /usr/lib/image-builder/bootc
-COPY <<EOT /usr/lib/image-builder/bootc/iso.yaml
+COPY <<"EOT" /usr/lib/image-builder/bootc/iso.yaml
 label: "os-installer"
 grub2:
   timeout: 5
   entries:
-    - name: "Install ${IMAGE}"
-      linux: \${kernelpath} \${root} inst.graphical
-      initrd: \${initrdpath}
+    - name: "Install"
+      linux: ${kernelpath} ${root} inst.graphical
+      initrd: ${initrdpath}
 EOT
 
 COPY image /usr/share/os-installer/image
