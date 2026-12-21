@@ -1,0 +1,48 @@
+name: iso
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        type: choice
+        options:
+          - daredevil
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:latest
+      options: --privileged # mkksiso before Lorax 46 needs a loop device for the EFI image
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEVICE: ${{ inputs.device }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.device }}:latest
+    steps:
+      - run: dnf -y install /usr/bin/mkksiso gh skopeo jq
+
+      - name: Download Fedora's netinstall ISO for the image's Fedora version
+        run: |
+          fedora=$(skopeo inspect --format '{{index .Labels "org.opencontainers.image.version"}}' docker://$IMAGE | cut -d. -f1)
+          read -r sha link < <(curl -fsL https://fedoraproject.org/releases.json | jq -r --arg v "$fedora" \
+            '.[] | select(.version == $v and .variant == "Everything" and .arch == "x86_64") | "\(.sha256) \(.link)"')
+          curl -fLo netinst.iso "$link"
+          echo "$sha  netinst.iso" | sha256sum -c
+
+      - name: Kickstart
+        run: |
+          cat > $DEVICE.ks <<KS
+          ostreecontainer --url=$IMAGE --transport=registry --no-signature-verification
+          %post --erroronfail
+          bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE
+          %end
+          KS
+
+      - run: mkksiso --ks $DEVICE.ks netinst.iso $DEVICE.iso
+
+      - run: |
+          gh release delete $DEVICE-installer --cleanup-tag --yes || true
+          gh release create $DEVICE-installer $DEVICE.iso --title "$DEVICE installer" --notes "Needs internet while installing."
