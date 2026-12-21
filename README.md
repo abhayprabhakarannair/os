@@ -2,11 +2,15 @@
 
 Images for my devices, built with [BlueBuild](https://blue-build.org).
 
-| Device | Image |
-|---|---|
-| daredevil | `ghcr.io/abhayprabhakarannair/daredevil` |
+| Device | Image | Installer |
+|---|---|---|
+| daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [daredevil.iso](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
 
 ## Install
+
+Write the device's ISO to a USB stick and boot it. It needs internet while installing, and switches to the signed image before the first boot. Rebuild it from Actions → iso → Run workflow.
+
+From another Fedora Atomic system:
 
 ```bash
 sudo bootc switch ghcr.io/abhayprabhakarannair/daredevil:latest
