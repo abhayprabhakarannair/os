@@ -1,42 +1,25 @@
 # os &nbsp; [![bluebuild build badge](https://github.com/abhayprabhakarannair/os/actions/workflows/build.yml/badge.svg)](https://github.com/abhayprabhakarannair/os/actions/workflows/build.yml)
 
-See the [BlueBuild docs](https://blue-build.org/how-to/setup/) for quick setup instructions for setting up your own repository based on this template.
+The image every one of my devices runs, built with [BlueBuild](https://blue-build.org) on Universal Blue's `base-main`. It replaces [murdock](https://github.com/abhayprabhakarannair/murdock), which only served `daredevil`.
 
-After setup, it is recommended you update this README to describe your custom image.
+Right now it is a bare base: Universal Blue's `base-main` plus image signing, and nothing else. Features go in one at a time, each in its own PR.
 
-## Installation
+## Install
 
-> [!WARNING]  
-> [This is an experimental feature](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable), try at your own discretion.
+From any Fedora Atomic system:
 
-To rebase an existing atomic Fedora installation to the latest build:
+```bash
+sudo bootc switch ghcr.io/abhayprabhakarannair/os:latest
+systemctl reboot
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/os:latest
+systemctl reboot
+```
 
-- First rebase to the unsigned image, to get the proper signing keys and policies installed:
-  ```
-  bootc switch ghcr.io/abhayprabhakarannair/os:latest
-  ```
-- Reboot to complete the rebase:
-  ```
-  systemctl reboot
-  ```
-- Then rebase to the signed image, like so:
-  ```
-  bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/os:latest
-  ```
-- Reboot again to complete the installation
-  ```
-  systemctl reboot
-  ```
-
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
-
-## ISO
-
-If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
+The first switch is unsigned; it installs the signing policy for this image, and the second switch enforces it. `latest` follows Universal Blue's current Fedora. Updates download in the background and apply on reboot; `sudo bootc rollback` goes back one.
 
 ## Verification
 
-These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
+Images are signed with [cosign](https://github.com/sigstore/cosign), using the same key as murdock:
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/abhayprabhakarannair/os
