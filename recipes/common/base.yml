@@ -16,6 +16,15 @@ modules:
         - fastfetch
         - tailscale
         - syncthing
+        - rsms-inter-fonts
+        - google-noto-sans-fonts
+        - google-noto-color-emoji-fonts
+
+  - type: fonts
+    fonts:
+      nerd-fonts:
+        - JetBrainsMono
+        - NerdFontsSymbolsOnly
 
   - type: systemd
     system:
