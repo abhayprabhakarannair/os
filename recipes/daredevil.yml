@@ -42,6 +42,7 @@ modules:
         - tesseract-langpack-eng
         - wf-recorder
         - yazi
+        - poppler-utils
         - xdg-desktop-portal
         - xdg-desktop-portal-wlr
         - xdg-desktop-portal-gtk
@@ -76,4 +77,4 @@ modules:
   - type: containerfile
     snippets:
       # RPM scriptlets leave state that belongs only to the running system.
-      - RUN rm -rf /run/cups /run/dnf /run/selinux-policy /run/tuned
+      - RUN rm -rf /run/dnf /run/selinux-policy /run/tuned
