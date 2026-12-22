@@ -22,8 +22,25 @@ ShellRoot {
   property string password: ""
   property string message: ""
   property bool failed: false
+  property string prompt: ""
+  property bool echo: false
+  property bool awaiting: false
 
-  function authenticate() {
+  function reset() {
+    root.password = "";
+    root.prompt = "";
+    root.echo = false;
+    root.awaiting = false;
+  }
+
+  function submit() {
+    if (root.awaiting) {
+      root.awaiting = false;
+      root.prompt = "";
+      Greetd.respond(root.password);
+      root.password = "";
+      return;
+    }
     if (Greetd.state != GreetdState.Inactive || users.current === "")
       return;
     root.message = "";
@@ -35,31 +52,37 @@ ShellRoot {
     target: Greetd
 
     function onAuthMessage(message, error, responseRequired, echoResponse) {
-      if (responseRequired) {
+      if (!responseRequired) {
+        root.message = message;
+        root.failed = error;
+      } else if (root.password !== "") {
         Greetd.respond(root.password);
         root.password = "";
       } else {
-        root.message = message;
-        root.failed = error;
+        root.prompt = message.trim();
+        root.echo = echoResponse;
+        root.awaiting = true;
       }
     }
 
     function onAuthFailure(message) {
-      root.password = "";
+      root.reset();
       root.message = message;
       root.failed = true;
       Greetd.cancelSession();
     }
 
     function onError(error) {
+      root.reset();
       root.message = error;
       root.failed = true;
       Greetd.cancelSession();
     }
 
     function onReadyToLaunch() {
+      root.reset();
       lock.locked = false;
-      Greetd.launch(["mango"], ["XDG_CURRENT_DESKTOP=mango", "XDG_SESSION_DESKTOP=mango", "XDG_SESSION_TYPE=wayland"]);
+      Greetd.launch(["/usr/libexec/mango-session"], ["XDG_CURRENT_DESKTOP=mango", "XDG_SESSION_DESKTOP=mango", "XDG_SESSION_TYPE=wayland"]);
     }
   }
 
@@ -149,23 +172,23 @@ ShellRoot {
               Layout.fillWidth: true
               clip: true
               color: root.foreground
-              echoMode: TextInput.Password
+              echoMode: root.echo ? TextInput.Normal : TextInput.Password
               focus: true
               font.family: root.font
               font.pointSize: 14
               passwordCharacter: "•"
-              readOnly: lock.busy
+              readOnly: lock.busy && !root.awaiting
               selectionColor: root.accent
               text: root.password
 
-              onAccepted: root.authenticate()
+              onAccepted: root.submit()
               onTextEdited: root.password = text
 
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.muted
                 font: input.font
-                text: "Password"
+                text: root.prompt !== "" ? root.prompt : "Password"
                 visible: input.text === ""
               }
             }
@@ -174,14 +197,14 @@ ShellRoot {
               color: root.failed ? root.error : root.accent
               font.family: root.iconFont
               font.pointSize: 16
-              text: lock.busy ? "\u{f033e}" : "\u{f0142}"
+              text: lock.busy && !root.awaiting ? "\u{f033e}" : "\u{f0142}"
 
               MouseArea {
                 anchors.fill: parent
                 anchors.margins: -8
                 cursorShape: Qt.PointingHandCursor
 
-                onClicked: root.authenticate()
+                onClicked: root.submit()
               }
             }
           }
