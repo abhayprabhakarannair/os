@@ -1,5 +1,9 @@
 #!/bin/sh
-if [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/mango" ]; then
-  exec mango "$@"
+# Log to the journal. Anything printed to the VT shows up when logging in and out.
+config=${XDG_CONFIG_HOME:-$HOME/.config}/mango
+
+if [ ! -d "$config" ]; then
+  systemd-cat -t mango mango -s 'ghostty -e /usr/libexec/first-login; pkill -x -U "$(id -u)" mango' "$@"
+  [ -d "$config" ] || exit 0
 fi
-exec mango -s ghostty "$@"
+exec systemd-cat -t mango mango "$@"

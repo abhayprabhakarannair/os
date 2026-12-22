@@ -63,6 +63,10 @@ modules:
         - xorg-x11-server-Xwayland
         - zram-generator-defaults
 
+        # Boot splash
+        - plymouth
+        - plymouth-system-theme
+
         # Dotfiles and development tools
         - distrobox
         - git-core
@@ -71,7 +75,7 @@ modules:
         - rclone
         - rsync
 
-  - type: default-flatpaks
+  - type: default-flatpaks@v2
     configurations:
       - scope: system
         notify: false

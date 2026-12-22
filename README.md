@@ -8,9 +8,13 @@ Images for my devices, built with [BlueBuild](https://blue-build.org).
 
 daredevil is based on Fedora bootc and runs MangoWC with Quickshell, behind a greetd login with a Quickshell greeter. Everything under `$HOME` comes from the dotfiles. The image includes Wi-Fi, Bluetooth, PipeWire, hardware video drivers, Firefox, Flathub, and Distrobox. Firewalld is enabled; SSH is off by default.
 
+The image is tuned for a ThinkPad E14 Gen 6 (Ryzen 7 7735U) and ships firmware only for its AMD and Realtek hardware. Booting shows Fedora's splash instead of console messages. Press Esc at the splash to see them, or press Esc right after power-on for the GRUB menu.
+
 ## Install
 
 Write the device's ISO to a USB stick and boot it. The installer needs internet to download the exact OS image verified when the ISO was built. After install, signed updates track `latest` and are staged for the next reboot. Rebuild the ISO from Actions → iso → Run workflow.
+
+On first login, a terminal helps you connect to Wi-Fi, applies the dotfiles, and then starts the desktop.
 
 The installer does not enroll an encrypted disk for TPM2 unlock; run `ujust setup-luks-tpm-unlock` after the first boot.
 

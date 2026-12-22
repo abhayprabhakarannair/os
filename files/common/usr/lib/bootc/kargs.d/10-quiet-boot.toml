@@ -1,0 +1,2 @@
+# The cursor would blink on the bare console between the greeter and the session. kmscon draws its own.
+kargs = ["rhgb", "quiet", "vt.global_cursor_default=0"]

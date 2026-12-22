@@ -62,6 +62,24 @@ modules:
         - fprintd
         - fprintd-pam
         - tuned-ppd
+    # Firmware for hardware this laptop lacks (it needs only AMD and Realtek),
+    # and emulators for running containers built for other CPU types.
+    remove:
+      auto-remove: false
+      packages:
+        - atheros-firmware
+        - brcmfmac-firmware
+        - cirrus-audio-firmware
+        - intel-audio-firmware
+        - intel-gpu-firmware
+        - intel-npu-firmware
+        - microcode_ctl
+        - mt7xxx-firmware
+        - nvidia-gpu-firmware
+        - nxpwireless-firmware
+        - qcom-wwan-firmware
+        - qemu-user-static*
+        - tiwilink-firmware
 
   - type: systemd
     system:
@@ -69,10 +87,15 @@ modules:
         - greetd.service
         - tuned.service
         - tuned-ppd.service
+      disabled:
+        - ModemManager.service
 
   - type: script
     scripts:
       - fingerprint.sh
+
+  # Last, so the initramfs has the boot splash.
+  - type: initramfs
 
   - type: containerfile
     snippets:
