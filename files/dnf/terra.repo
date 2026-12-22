@@ -7,5 +7,5 @@ gpgcheck=1
 repo_gpgcheck=1
 gpgkey=https://repos.fyralabs.com/terra$releasever/key.asc
 enabled=1
-includepkgs=satty,yazi,bibata-cursor-theme
+includepkgs=satty,yazi,bibata-cursor-theme,t3code
 metadata_expire=4h
