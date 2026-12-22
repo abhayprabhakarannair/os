@@ -1,0 +1,10 @@
+[copr:copr.fedorainfracloud.org:seaweed:xdg-desktop-portal-termfilechooser]
+name=Copr repo for xdg-desktop-portal-termfilechooser owned by seaweed
+baseurl=https://download.copr.fedorainfracloud.org/results/seaweed/xdg-desktop-portal-termfilechooser/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/seaweed/xdg-desktop-portal-termfilechooser/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+includepkgs=xdg-desktop-portal-termfilechooser

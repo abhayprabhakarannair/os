@@ -6,19 +6,92 @@ description: OS image for daredevil.
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
+stages:
+  - name: qml-plugins
+    from: ghcr.io/ublue-os/base-main:latest
+    modules:
+      - type: dnf
+        repos:
+          files:
+            - quickshell.repo
+        install:
+          install-weak-deps: false
+          packages:
+            - quickshell-git
+            - cmake
+            - ninja-build
+            - gcc-c++
+            - cargo
+            - rust
+
+      - type: script
+        scripts:
+          - qml-plugins.sh
+
 modules:
   - from-file: common/base.yml
+
+  - type: dnf
+    repos:
+      cleanup: true
+      files:
+        - terra.repo
+        - quickshell.repo
+        - ghostty.repo
+        - hyprpicker.repo
+        - wl-clip-persist.repo
+        - termfilechooser.repo
+    install:
+      packages:
+        - mango
+        - quickshell-git
+        - ghostty
+        - greetd
+        - gnome-keyring
+        - gnome-keyring-pam
+        - grim
+        - slurp
+        - satty
+        - hyprpicker
+        - wl-clipboard
+        - wl-clip-persist
+        - cliphist
+        - brightnessctl
+        - libnotify
+        - qalculate
+        - unicode-emoji
+        - tesseract
+        - tesseract-langpack-eng
+        - wf-recorder
+        - yazi
+        - xdg-desktop-portal
+        - xdg-desktop-portal-wlr
+        - xdg-desktop-portal-gtk
+        - xdg-desktop-portal-termfilechooser
+        - papirus-icon-theme
+        - adw-gtk3-theme
+        - bibata-cursor-theme
 
   - type: files
     files:
       - source: daredevil
         destination: /
 
+  - type: copy
+    from: qml-plugins
+    src: /out/usr/lib64/qt6/qml/Shell
+    dest: /usr/lib64/qt6/qml/Shell
+
   - type: dnf
     install:
       packages:
         - fprintd
         - fprintd-pam
+
+  - type: systemd
+    system:
+      enabled:
+        - greetd.service
 
   - type: script
     scripts:

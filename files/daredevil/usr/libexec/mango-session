@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/mango" ]; then
+  exec mango "$@"
+fi
+exec mango -s ghostty "$@"
