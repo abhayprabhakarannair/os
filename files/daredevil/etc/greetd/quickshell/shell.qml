@@ -10,13 +10,15 @@ import Quickshell.Services.Greetd
 ShellRoot {
   id: root
 
-  readonly property color background: "#191724"
-  readonly property color surface: "#26233a"
-  readonly property color foreground: "#e0def4"
-  readonly property color muted: "#6e6a86"
-  readonly property color accent: "#c4a7e7"
-  readonly property color error: "#eb6f92"
-  readonly property string font: "Inter"
+  readonly property color background: "#131313"
+  readonly property color surface: "#1c1c1c"
+  readonly property color selected: "#262626"
+  readonly property color divider: "#333332"
+  readonly property color border: "#9c9c9a"
+  readonly property color foreground: "#c0c0be"
+  readonly property color muted: "#959593"
+  readonly property color error: "#fc9e90"
+  readonly property string font: "BlexMono Nerd Font"
   readonly property string iconFont: "Symbols Nerd Font"
 
   property string password: ""
@@ -67,7 +69,7 @@ ShellRoot {
 
     function onAuthFailure(message) {
       root.reset();
-      root.message = message;
+      root.message = message.includes("AUTH_ERR") ? "Wrong password" : message;
       root.failed = true;
       Greetd.cancelSession();
     }
@@ -116,54 +118,89 @@ ShellRoot {
     WlSessionLockSurface {
       color: root.background
 
-      Text {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: 32
-        color: root.muted
-        font.family: root.font
-        font.pointSize: 14
-        text: Qt.formatDateTime(clock.date, "dddd, d MMMM  HH:mm")
-
-        SystemClock {
-          id: clock
-
-          precision: SystemClock.Minutes
-        }
-      }
-
-      ColumnLayout {
+      Rectangle {
         anchors.centerIn: parent
-        spacing: 24
+        border.color: root.border
+        border.width: 1
+        color: root.surface
+        implicitHeight: box.implicitHeight + 2
+        implicitWidth: 360
 
-        Text {
-          Layout.alignment: Qt.AlignHCenter
-          color: root.foreground
-          font.family: root.font
-          font.pointSize: 32
-          font.weight: Font.Medium
-          text: users.current
+        ColumnLayout {
+          id: box
 
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            enabled: !lock.busy && users.names.length > 1
+          anchors.fill: parent
+          anchors.margins: 1
+          spacing: 0
 
-            onClicked: users.next()
+          Text {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 20
+            color: root.foreground
+            font.family: root.font
+            font.pointSize: 32
+            font.weight: Font.Medium
+            text: Qt.formatDateTime(clock.date, "HH:mm")
+
+            SystemClock {
+              id: clock
+
+              precision: SystemClock.Minutes
+            }
           }
-        }
 
-        Rectangle {
-          Layout.alignment: Qt.AlignHCenter
-          color: root.surface
-          implicitHeight: 48
-          implicitWidth: 360
-          radius: height / 2
+          Text {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 20
+            color: root.muted
+            font.family: root.font
+            font.pointSize: 11
+            text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
+          }
+
+          Rectangle {
+            Layout.fillWidth: true
+            color: root.divider
+            implicitHeight: 1
+          }
+
+          Rectangle {
+            Layout.fillWidth: true
+            color: root.selected
+            implicitHeight: 40
+
+            Text {
+              anchors.fill: parent
+              anchors.leftMargin: 16
+              anchors.rightMargin: 16
+              color: root.foreground
+              elide: Text.ElideRight
+              font.family: root.font
+              font.pointSize: 12
+              text: users.current
+              verticalAlignment: Text.AlignVCenter
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              enabled: !lock.busy && users.names.length > 1
+
+              onClicked: users.next()
+            }
+          }
+
+          Rectangle {
+            Layout.fillWidth: true
+            color: root.divider
+            implicitHeight: 1
+          }
 
           RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 8
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.preferredHeight: 40
+            Layout.rightMargin: 16
             spacing: 8
 
             TextInput {
@@ -175,10 +212,11 @@ ShellRoot {
               echoMode: root.echo ? TextInput.Normal : TextInput.Password
               focus: true
               font.family: root.font
-              font.pointSize: 14
+              font.pointSize: 12
               passwordCharacter: "•"
               readOnly: lock.busy && !root.awaiting
-              selectionColor: root.accent
+              selectedTextColor: root.foreground
+              selectionColor: root.divider
               text: root.password
 
               onAccepted: root.submit()
@@ -194,9 +232,9 @@ ShellRoot {
             }
 
             Text {
-              color: root.failed ? root.error : root.accent
+              color: root.failed ? root.error : root.foreground
               font.family: root.iconFont
-              font.pointSize: 16
+              font.pointSize: 14
               text: lock.busy && !root.awaiting ? "\u{f033e}" : "\u{f0142}"
 
               MouseArea {
@@ -208,18 +246,29 @@ ShellRoot {
               }
             }
           }
-        }
 
-        Text {
-          Layout.alignment: Qt.AlignHCenter
-          Layout.maximumWidth: 360
-          color: root.failed ? root.error : root.muted
-          font.family: root.font
-          font.pointSize: 11
-          horizontalAlignment: Text.AlignHCenter
-          text: root.message
-          visible: text !== ""
-          wrapMode: Text.Wrap
+          Rectangle {
+            Layout.fillWidth: true
+            color: root.divider
+            implicitHeight: 1
+            visible: notice.visible
+          }
+
+          Text {
+            id: notice
+
+            Layout.bottomMargin: 10
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.topMargin: 10
+            color: root.failed ? root.error : root.muted
+            font.family: root.font
+            font.pointSize: 11
+            text: root.message
+            visible: text !== ""
+            wrapMode: Text.Wrap
+          }
         }
       }
 
@@ -239,7 +288,7 @@ ShellRoot {
           Text {
             required property var modelData
 
-            color: action.containsMouse ? root.accent : root.muted
+            color: action.containsMouse ? root.foreground : root.muted
             font.family: root.iconFont
             font.pointSize: 18
             text: modelData.icon
