@@ -52,8 +52,8 @@ jobs:
 
       - name: Build installer for the verified digest
         run: |
+          # The image digest was verified above; Anaconda need not verify it again.
           cat > "$DEVICE.ks" <<KS
-          # The installer build verified this exact digest with cosign.pub.
           ostreecontainer --url=$SOURCE_IMAGE --transport=registry --no-signature-verification
           %post --erroronfail
           bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE
@@ -71,9 +71,13 @@ jobs:
           mv "$DEVICE.iso" "$asset"
           notes=$(printf '[Download the installer](%s/%s/releases/download/%s/%s)\n\nNeeds internet while installing.\n\nOS image: %s\n' \
             "$GITHUB_SERVER_URL" "$GH_REPO" "$release" "$asset" "$SOURCE_IMAGE")
-          if gh release view "$release" >/dev/null; then
+          if draft=$(gh release view "$release" --json isDraft --jq .isDraft); then
             gh release upload "$release" "$asset"
-            gh release edit "$release" --notes "$notes"
+            if [[ $draft == true ]]; then
+              gh release edit "$release" --notes "$notes" --draft=false
+            else
+              gh release edit "$release" --notes "$notes"
+            fi
           else
             gh release create "$release" "$asset" --title "$DEVICE installer" --notes "$notes"
           fi

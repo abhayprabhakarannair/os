@@ -13,21 +13,24 @@ source_image=$("$repo/tools/verified-image" "$image")
 fedora=$(skopeo inspect --no-tags --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$source_image" | cut -d. -f1)
 
 [[ -d $out ]] || install -d -o "${SUDO_UID:-0}" -g "${SUDO_GID:-0}" "$out"
-context=$(mktemp -d /var/tmp/os-installer.XXXXXXXX)
-trap 'rm -rf "$context"' EXIT
 
-# OCI layout, not containers-storage: the latter is staged through the live installer's RAM.
-cp "$repo/installer/Containerfile" "$context/"
-skopeo copy --remove-signatures --dest-compress-format zstd --dest-force-compress-format \
-    "docker://$source_image" "oci:$context/image:latest"
+build_installer() (
+    context=$(mktemp -d "${TMPDIR:-/var/tmp}/os-installer.XXXXXXXX")
+    trap 'rm -rf "$context"' EXIT
 
-podman build --pull=newer \
-    --build-arg FEDORA="$fedora" \
-    --build-arg IMAGE="$image" \
-    -t "$installer" \
-    "$context"
-rm -rf "$context"
-trap - EXIT
+    # OCI layout, not containers-storage: the latter is staged through the live installer's RAM.
+    cp "$repo/installer/Containerfile" "$context/"
+    skopeo copy --remove-signatures --dest-compress-format zstd --dest-force-compress-format \
+        "docker://$source_image" "oci:$context/image:latest"
+
+    podman build --pull=newer \
+        --build-arg FEDORA="$fedora" \
+        --build-arg IMAGE="$image" \
+        -t "$installer" \
+        "$context"
+)
+
+build_installer
 
 podman run --rm -it --privileged --pull=newer \
     --security-opt label=type:unconfined_t \
