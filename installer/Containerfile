@@ -36,8 +36,12 @@ COPY image /usr/share/os-installer/image
 
 COPY <<EOT /usr/share/anaconda/interactive-defaults.ks
 bootc --source-imgref oci:/usr/share/os-installer/image:latest --target-imgref ${IMAGE}
-%post --erroronfail
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE}
+%post --nochroot --erroronfail
+set -e
+# Anaconda's bootc command leaves /sysroot empty in the new system, but bootc switch needs it.
+mount --bind /mnt/sysimage /mnt/sysroot/sysroot
+chroot /mnt/sysroot bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE}
+umount /mnt/sysroot/sysroot
 %end
 EOT
 
