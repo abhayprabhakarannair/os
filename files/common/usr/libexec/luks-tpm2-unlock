@@ -1,0 +1,48 @@
+#!/usr/bin/bash
+# Usage: luks-tpm2-unlock enable|disable
+set -euo pipefail
+
+confirm() {
+    local reply
+    read -rp "$1 (y/N): " reply
+    [[ $reply == [Yy] ]]
+}
+
+[[ $EUID -eq 0 ]] || { echo "Run this as root." >&2; exit 1; }
+
+root_device=$(findmnt -nvo SOURCE /sysroot)
+luks_device=$(lsblk -nrspo PATH,FSTYPE "$root_device" | awk '$2 == "crypto_LUKS" { print $1; exit }')
+[[ -n $luks_device ]] || { echo "The root disk is not encrypted with LUKS." >&2; exit 1; }
+
+case ${1:-} in
+    enable)
+        cat <<EOF
+This lets the TPM unlock $luks_device at boot. Your passphrase keeps working.
+Without a PIN, anyone who can boot this machine gets as far as the login screen.
+AMD Zen 1 to Zen 3 firmware TPMs can be broken with physical access (faulTPM).
+Secure Boot changes make the TPM refuse to unlock; run this again afterwards.
+EOF
+        if [[ $(mokutil --sb-state 2>/dev/null) != *'SecureBoot enabled'* ]]; then
+            echo "WARNING: Secure Boot is off, so a modified bootloader could unlock the disk."
+        fi
+        confirm "Enable TPM2 unlock?" || exit 1
+
+        pin=no
+        if confirm "Also require a PIN at boot?"; then pin=yes; fi
+
+        # PCR 7 covers Secure Boot state, PCR 14 the enrolled MOKs.
+        # Old TPM2 slots are wiped only after the new one is enrolled.
+        systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7+14 \
+            --tpm2-with-pin="$pin" "$luks_device"
+        echo "TPM2 unlock enabled. It takes effect at the next boot."
+        ;;
+    disable)
+        confirm "Remove TPM2 unlock from $luks_device?" || exit 1
+        systemd-cryptenroll --wipe-slot=tpm2 "$luks_device"
+        echo "TPM2 unlock removed. The disk needs its passphrase at the next boot."
+        ;;
+    *)
+        echo "Usage: ${0##*/} enable|disable" >&2
+        exit 2
+        ;;
+esac

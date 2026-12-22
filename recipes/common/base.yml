@@ -7,6 +7,23 @@ modules:
         destination: /
 
   - type: dnf
+    install:
+      packages:
+        - dnf5-plugins
+
+  - type: dnf
+    repos:
+      files:
+        - multimedia.repo
+    install:
+      packages:
+        - ffmpeg
+        - libva-intel-media-driver
+        - libva-utils
+        - mesa-dri-drivers
+        - mesa-vulkan-drivers
+
+  - type: dnf
     repos:
       copr:
         - jdxcode/mise
@@ -21,6 +38,53 @@ modules:
         - google-noto-sans-fonts
         - google-noto-color-emoji-fonts
 
+        # Laptop connectivity and audio
+        - NetworkManager-bluetooth
+        - NetworkManager-wifi
+        - alsa-sof-firmware
+        - alsa-ucm
+        - bluez
+        - firewalld
+        - iwlbluetooth-firmware
+        - iwlegacy-firmware
+        - iwlwifi-dvm-firmware
+        - iwlwifi-mld-firmware
+        - iwlwifi-mvm-firmware
+        - pipewire
+        - pipewire-alsa
+        - pipewire-pulseaudio
+        - pipewire-utils
+        - upower
+        - wireplumber
+        - wireless-regdb
+        - wpa_supplicant
+
+        # Desktop apps and integration
+        - cups
+        - cups-filters-driverless
+        - firefox
+        - flatpak
+        - flatpak-spawn
+        - gstreamer1-plugin-libav
+        - gstreamer1-plugins-bad-free
+        - gstreamer1-plugins-good
+        - ipp-usb
+        - udisks2
+        - xdg-utils
+        - xorg-x11-server-Xwayland
+        - zram-generator-defaults
+
+        # Dotfiles and development tools
+        - distrobox
+        - git-core
+        - just
+        - rsync
+
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        notify: false
+
   - type: fonts
     fonts:
       nerd-fonts:
@@ -31,9 +95,17 @@ modules:
   - type: systemd
     system:
       enabled:
+        - bluetooth.service
+        - bootc-fetch-apply-updates.timer
+        - cups.socket
+        - firewalld.service
         - tailscaled.service
+      disabled:
+        - sshd.service
     user:
       enabled:
+        - pipewire.socket
+        - pipewire-pulse.socket
         - syncthing.service
 
   - type: signing
