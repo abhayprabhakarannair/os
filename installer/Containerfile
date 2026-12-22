@@ -34,8 +34,6 @@ grub2:
       initrd: ${initrdpath}
 EOT
 
-COPY image /usr/share/os-installer/image
-
 COPY <<EOT /usr/share/anaconda/interactive-defaults.ks
 bootc --source-imgref oci:/usr/share/os-installer/image:latest --target-imgref ${IMAGE}
 %post --nochroot --erroronfail
@@ -82,3 +80,6 @@ RUN mkdir -p "$(realpath /root)" && \
 RUN mkdir -p /etc/systemd/user/pipewire.service.d /etc/systemd/user/pipewire.socket.d && \
     printf '[Unit]\nConditionUser=\n' > /etc/systemd/user/pipewire.service.d/allowroot.conf && \
     printf '[Unit]\nConditionUser=\n' > /etc/systemd/user/pipewire.socket.d/allowroot.conf
+
+# Keep the frequently changing OS image after the installer setup layers.
+COPY image /usr/share/os-installer/image
