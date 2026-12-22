@@ -6,28 +6,6 @@ description: OS image for daredevil.
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest
 
-stages:
-  - name: qml-plugins
-    from: ghcr.io/ublue-os/base-main:latest
-    modules:
-      - type: dnf
-        repos:
-          files:
-            - quickshell.repo
-        install:
-          install-weak-deps: false
-          packages:
-            - quickshell-git
-            - cmake
-            - ninja-build
-            - gcc-c++
-            - cargo
-            - rust
-
-      - type: script
-        scripts:
-          - qml-plugins.sh
-
 modules:
   - from-file: common/base.yml
 
@@ -76,11 +54,6 @@ modules:
     files:
       - source: daredevil
         destination: /
-
-  - type: copy
-    from: qml-plugins
-    src: /out/usr/lib64/qt6/qml/Shell
-    dest: /usr/lib64/qt6/qml/Shell
 
   - type: dnf
     install:

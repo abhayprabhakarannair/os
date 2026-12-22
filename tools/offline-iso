@@ -13,6 +13,8 @@ context=$out/$device-context
 podman pull "$image"
 fedora=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "$image" | cut -d. -f1)
 
+[[ -d $out ]] || install -d -o "${SUDO_UID:-0}" -g "${SUDO_GID:-0}" "$out"
+
 # OCI layout, not containers-storage: the latter is staged through the live installer's RAM.
 rm -rf "$context"
 mkdir -p "$context"
@@ -38,5 +40,5 @@ podman run --rm -it --privileged --pull=newer \
     --bootc-default-fs btrfs \
     generic-iso
 
-chown -R "${SUDO_UID:-0}:${SUDO_GID:-0}" "$out"
-find "$out" -name '*.iso'
+chown -R "${SUDO_UID:-0}:${SUDO_GID:-0}" "$out/$device-offline"*
+find "$out/$device-offline"* -name '*.iso'
