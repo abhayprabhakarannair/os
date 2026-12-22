@@ -19,6 +19,7 @@ tools/offline-iso daredevil
 ```
 
 The offline installer includes the verified image (about 4.5 GB) and needs no internet during installation.
+The build stages the image in `/var/tmp` by default. To use a volume with more free space, run `sudo TMPDIR=/path/to/staging tools/offline-iso daredevil`.
 
 To switch from another Fedora Atomic system, first verify the exact image using `skopeo` and `cosign`:
 
