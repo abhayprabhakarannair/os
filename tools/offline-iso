@@ -8,18 +8,18 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "${2:-$repo/out}")
 image=ghcr.io/abhayprabhakarannair/$device:latest
 installer=localhost/os-installer:$device
-context=$out/$device-context
 
-podman pull "$image"
-fedora=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "$image" | cut -d. -f1)
+source_image=$("$repo/tools/verified-image" "$image")
+fedora=$(skopeo inspect --no-tags --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$source_image" | cut -d. -f1)
 
 [[ -d $out ]] || install -d -o "${SUDO_UID:-0}" -g "${SUDO_GID:-0}" "$out"
+context=$(mktemp -d /var/tmp/os-installer.XXXXXXXX)
+trap 'rm -rf "$context"' EXIT
 
 # OCI layout, not containers-storage: the latter is staged through the live installer's RAM.
-rm -rf "$context"
-mkdir -p "$context"
 cp "$repo/installer/Containerfile" "$context/"
-skopeo copy --dest-compress-format zstd "containers-storage:$image" "oci:$context/image:latest"
+skopeo copy --remove-signatures --dest-compress-format zstd --dest-force-compress-format \
+    "docker://$source_image" "oci:$context/image:latest"
 
 podman build --pull=newer \
     --build-arg FEDORA="$fedora" \
@@ -27,6 +27,7 @@ podman build --pull=newer \
     -t "$installer" \
     "$context"
 rm -rf "$context"
+trap - EXIT
 
 podman run --rm -it --privileged --pull=newer \
     --security-opt label=type:unconfined_t \

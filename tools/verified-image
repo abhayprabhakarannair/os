@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image=${1:?usage: tools/verified-image <registry-image>}
+repo=$(cd "$(dirname "$0")/.." && pwd)
+ref=$(skopeo inspect --no-tags --format '{{.Name}}@{{.Digest}}' "docker://$image")
+cosign verify --key "$repo/cosign.pub" "$ref" >/dev/null
+printf '%s\n' "$ref"

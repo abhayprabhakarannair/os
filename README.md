@@ -4,27 +4,35 @@ Images for my devices, built with [BlueBuild](https://blue-build.org).
 
 | Device | Image | Installer |
 |---|---|---|
-| daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [daredevil.iso](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
+| daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
 
 daredevil runs MangoWC with Quickshell, behind a greetd login with a Quickshell greeter. Everything under `$HOME` comes from the dotfiles.
 
 ## Install
 
-Write the device's ISO to a USB stick and boot it. It needs internet while installing, and switches to the signed image before the first boot. Rebuild it from Actions → iso → Run workflow.
+Write the device's ISO to a USB stick and boot it. The installer needs internet to download the exact OS image verified when the ISO was built. After install, updates track `latest` and require a valid signature. Rebuild the ISO from Actions → iso → Run workflow.
 
-Offline installer, built locally with image-builder (about 4.5 GB, too big for a GitHub release):
+To build an offline installer, run the following from this repository with `podman`, `skopeo`, and `cosign` available to root:
 
 ```bash
 tools/offline-iso daredevil
 ```
 
-From another Fedora Atomic system:
+The offline installer includes the verified image (about 4.5 GB) and needs no internet during installation.
+
+To switch from another Fedora Atomic system, first verify the exact image using `skopeo` and `cosign`:
 
 ```bash
-sudo bootc switch ghcr.io/abhayprabhakarannair/daredevil:latest
-systemctl reboot
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/daredevil:latest
-systemctl reboot
+image=$(tools/verified-image ghcr.io/abhayprabhakarannair/daredevil:latest) &&
+  sudo bootc switch "$image" &&
+  systemctl reboot
+```
+
+After booting into daredevil, switch to the signed update channel:
+
+```bash
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/daredevil:latest &&
+  systemctl reboot
 ```
 
 ## Verify

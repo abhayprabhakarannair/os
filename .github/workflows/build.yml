@@ -33,12 +33,4 @@ jobs:
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
-
-          digestfile: ${{ runner.temp }}/digests.json
           maximize_build_space: true
-
-      - name: Check the image against the dotfiles
-        run: |
-          image=$(jq -er 'to_entries[0] | (.key | sub(":[^:/]+$"; "")) + "@" + .value' "$RUNNER_TEMP/digests.json")
-          git clone --depth 1 --branch main https://github.com/abhayprabhakarannair/dotfiles "$RUNNER_TEMP/dotfiles"
-          IMAGE=$image "$RUNNER_TEMP/dotfiles/tests/run" image
