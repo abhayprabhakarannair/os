@@ -6,11 +6,13 @@ Images for my devices, built with [BlueBuild](https://blue-build.org).
 |---|---|---|
 | daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
 
-daredevil runs MangoWC with Quickshell, behind a greetd login with a Quickshell greeter. Everything under `$HOME` comes from the dotfiles.
+daredevil is based on Fedora bootc and runs MangoWC with Quickshell, behind a greetd login with a Quickshell greeter. Everything under `$HOME` comes from the dotfiles. The image includes Wi-Fi, Bluetooth, PipeWire, hardware video drivers, Firefox, Flathub, and Distrobox. Firewalld is enabled; SSH is off by default.
 
 ## Install
 
-Write the device's ISO to a USB stick and boot it. The installer needs internet to download the exact OS image verified when the ISO was built. After install, updates track `latest` and require a valid signature. Rebuild the ISO from Actions → iso → Run workflow.
+Write the device's ISO to a USB stick and boot it. The installer needs internet to download the exact OS image verified when the ISO was built. After install, signed updates track `latest` and are staged for the next reboot. Rebuild the ISO from Actions → iso → Run workflow.
+
+The image includes Fedora's Secure Boot and TPM2 tooling. The installer does not automatically enroll a disk for TPM2 unlock.
 
 To build an offline installer, run the following from this repository with `podman`, `skopeo`, and `cosign` available to root:
 
@@ -18,7 +20,7 @@ To build an offline installer, run the following from this repository with `podm
 tools/offline-iso daredevil
 ```
 
-The offline installer includes the verified image (about 4.5 GB) and needs no internet during installation.
+The offline installer includes the verified image and needs no internet during installation.
 The build stages the image in `/var/tmp` by default. To use a volume with more free space, run `sudo TMPDIR=/path/to/staging tools/offline-iso daredevil`.
 
 To switch from another Fedora Atomic system, first verify the exact image using `skopeo` and `cosign`:

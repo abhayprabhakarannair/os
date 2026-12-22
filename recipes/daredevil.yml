@@ -3,7 +3,7 @@
 name: daredevil
 description: OS image for daredevil.
 
-base-image: ghcr.io/ublue-os/base-main
+base-image: quay.io/fedora/fedora-bootc
 image-version: latest
 
 modules:
@@ -72,3 +72,8 @@ modules:
   - type: script
     scripts:
       - fingerprint.sh
+
+  - type: containerfile
+    snippets:
+      # RPM scriptlets leave state that belongs only to the running system.
+      - RUN rm -rf /run/cups /run/dnf /run/selinux-policy /run/tuned
