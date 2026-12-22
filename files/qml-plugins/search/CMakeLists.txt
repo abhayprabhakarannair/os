@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(shell-search LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Qml)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Qml Test)
 find_package(Threads REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
@@ -64,3 +64,23 @@ install(FILES
 	"${CMAKE_CURRENT_BINARY_DIR}/Shell/Search/shell-search.qmltypes"
 	DESTINATION "${module_dir}"
 )
+
+enable_testing()
+qt_add_executable(shell-search-test
+	tests/tst_search.cpp
+	${search_sources}
+)
+target_include_directories(shell-search-test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(shell-search-test PRIVATE
+	SHELL_SEARCH_IMPORT_PATH="${CMAKE_CURRENT_BINARY_DIR}"
+	QT_QML_IMPORT_DIR="${QML_INSTALL_DIR}"
+)
+target_link_libraries(shell-search-test PRIVATE
+	Qt6::Core Qt6::Qml Qt6::Test
+	search-core Threads::Threads ${CMAKE_DL_LIBS} m
+)
+if(TARGET search-core-build)
+	add_dependencies(shell-search-test search-core-build)
+endif()
+add_dependencies(shell-search-test shell-search)
+add_test(NAME shell-search-test COMMAND shell-search-test)
