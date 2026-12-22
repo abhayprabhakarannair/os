@@ -25,10 +25,10 @@ context=$(mktemp -d "${TMPDIR:-/var/tmp}/os-installer.XXXXXXXX")
 result=$(mktemp -d "$out/.offline-build.XXXXXXXX")
 trap 'rm -rf "$context" "$result"' EXIT
 
-# Only completed copies are promoted into the root-owned digest cache.
 digest=${source_image##*@sha256:}
 [[ $digest =~ ^[a-f0-9]{64}$ ]] || { echo 'Invalid image digest' >&2; exit 1; }
 cached="$cache/$digest"
+# Stage the copy separately so a failed download never becomes a cache hit.
 if [[ ! -f $cached/index.json ]]; then
     temporary=$(mktemp -d "$cache/.download.XXXXXXXX")
     trap 'rm -rf "$context" "$result" "$temporary"' EXIT
@@ -60,8 +60,10 @@ iso="$device-offline.iso"
 (cd "$result" && sha256sum "$iso" > "$iso.sha256")
 printf 'Image: %s\nBuilt (UTC): %s\n' "$source_image" "$(date -u +%FT%TZ)" > "$result/$iso.info"
 chown "${SUDO_UID:-0}:${SUDO_GID:-0}" "$result/$iso" "$result/$iso.sha256" "$result/$iso.info"
-mv -f "$result/$iso.sha256" "$out/$iso.sha256"
-mv -f "$result/$iso.info" "$out/$iso.info"
-mv -f "$result/$iso" "$out/$iso"
+chown "${SUDO_UID:-0}:${SUDO_GID:-0}" "$result"
+chmod 755 "$result"
+# Publish the ISO and its metadata together with a single directory rename.
+published="$out/$device-offline-${result##*.offline-build.}"
+mv -T "$result" "$published"
 stage 'Published locally'
-printf '%s\n' "$out/$iso"
+printf '%s\n' "$published/$iso"

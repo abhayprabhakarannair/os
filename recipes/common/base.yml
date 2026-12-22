@@ -28,7 +28,6 @@ modules:
 
   - type: dnf
     install:
-      # Large optional extras: translations and text to speech.
       exclude:
         - firefox-langpacks
         - speech-dispatcher
@@ -41,7 +40,6 @@ modules:
         - google-noto-sans-fonts
         - google-noto-color-emoji-fonts
 
-        # Laptop connectivity and audio
         - NetworkManager-bluetooth
         - NetworkManager-wifi
         - alsa-ucm
@@ -56,7 +54,6 @@ modules:
         - wireless-regdb
         - wpa_supplicant
 
-        # Desktop apps and integration
         - firefox
         - flatpak
         - udisks2
@@ -64,11 +61,9 @@ modules:
         - xorg-x11-server-Xwayland
         - zram-generator-defaults
 
-        # Boot splash
         - plymouth
         - plymouth-system-theme
 
-        # Dotfiles and development tools
         - distrobox
         - git-core
         - just

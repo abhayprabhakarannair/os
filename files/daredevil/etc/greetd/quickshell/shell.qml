@@ -119,7 +119,6 @@ ShellRoot {
     WlSessionLockSurface {
       color: root.background
 
-      // Ease in from the boot splash.
       NumberAnimation on contentItem.opacity {
         duration: 250
         easing.type: Easing.OutCubic

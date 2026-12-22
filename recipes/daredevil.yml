@@ -65,8 +65,7 @@ modules:
         - fprintd
         - fprintd-pam
         - tuned-ppd
-    # Firmware for hardware this laptop lacks (it needs only AMD and Realtek),
-    # and emulators for running containers built for other CPU types.
+    # Keep the laptop's AMD and Realtek firmware. Cross-architecture containers need separate emulation.
     remove:
       auto-remove: false
       packages:
@@ -97,7 +96,7 @@ modules:
     scripts:
       - fingerprint.sh
 
-  # Last, so the initramfs has the boot splash.
+  # Regenerate after installing the splash theme and driver configuration.
   - type: initramfs
 
   - type: containerfile
