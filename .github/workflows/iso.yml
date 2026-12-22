@@ -10,6 +10,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: iso-${{ inputs.device }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   iso:
     runs-on: ubuntu-latest
@@ -17,32 +25,55 @@ jobs:
       image: registry.fedoraproject.org/fedora:latest
       options: --privileged # mkksiso before Lorax 46 needs a loop device for the EFI image
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
       DEVICE: ${{ inputs.device }}
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.device }}:latest
     steps:
-      - run: dnf -y install /usr/bin/mkksiso gh skopeo jq
+      - run: dnf -y install /usr/bin/envsubst /usr/bin/mkksiso gh git jq skopeo
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Verify the OS image
+        run: |
+          source_image=$(tools/verified-image "$IMAGE")
+          printf 'SOURCE_IMAGE=%s\n' "$source_image" >> "$GITHUB_ENV"
 
       - name: Download Fedora's netinstall ISO for the image's Fedora version
         run: |
-          fedora=$(skopeo inspect --format '{{index .Labels "org.opencontainers.image.version"}}' docker://$IMAGE | cut -d. -f1)
-          read -r sha link < <(curl -fsL https://fedoraproject.org/releases.json | jq -r --arg v "$fedora" \
-            '.[] | select(.version == $v and .variant == "Everything" and .arch == "x86_64") | "\(.sha256) \(.link)"')
+          fedora=$(skopeo inspect --no-tags --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$SOURCE_IMAGE" | cut -d. -f1)
+          release=$(curl -fsL https://fedoraproject.org/releases.json | jq -er --arg v "$fedora" \
+            'first(.[] | select(.version == $v and .variant == "Everything" and .arch == "x86_64")) | "\(.sha256) \(.link)"')
+          read -r sha link <<< "$release"
           curl -fLo netinst.iso "$link"
-          echo "$sha  netinst.iso" | sha256sum -c
+          printf '%s  netinst.iso\n' "$sha" | sha256sum -c
 
-      - name: Kickstart
+      - name: Build installer for the verified digest
         run: |
-          cat > $DEVICE.ks <<KS
-          ostreecontainer --url=$IMAGE --transport=registry --no-signature-verification
+          cat > "$DEVICE.ks" <<KS
+          # The installer build verified this exact digest with cosign.pub.
+          ostreecontainer --url=$SOURCE_IMAGE --transport=registry --no-signature-verification
           %post --erroronfail
           bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE
           %end
           KS
+          mkksiso --ks "$DEVICE.ks" netinst.iso "$DEVICE.iso"
 
-      - run: mkksiso --ks $DEVICE.ks netinst.iso $DEVICE.iso
-
-      - run: |
-          gh release delete $DEVICE-installer --cleanup-tag --yes || true
-          gh release create $DEVICE-installer $DEVICE.iso --title "$DEVICE installer" --notes "Needs internet while installing."
+      - name: Publish installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          release="$DEVICE-installer"
+          asset="$DEVICE-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.iso"
+          mv "$DEVICE.iso" "$asset"
+          notes=$(printf '[Download the installer](%s/%s/releases/download/%s/%s)\n\nNeeds internet while installing.\n\nOS image: %s\n' \
+            "$GITHUB_SERVER_URL" "$GH_REPO" "$release" "$asset" "$SOURCE_IMAGE")
+          if gh release view "$release" >/dev/null; then
+            gh release upload "$release" "$asset"
+            gh release edit "$release" --notes "$notes"
+          else
+            gh release create "$release" "$asset" --title "$DEVICE installer" --notes "$notes"
+          fi
