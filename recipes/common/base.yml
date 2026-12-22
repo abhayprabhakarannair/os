@@ -25,6 +25,7 @@ modules:
     fonts:
       nerd-fonts:
         - JetBrainsMono
+        - IBMPlexMono
         - NerdFontsSymbolsOnly
 
   - type: systemd
