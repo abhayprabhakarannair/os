@@ -87,11 +87,14 @@ modules:
       packages:
         - fprintd
         - fprintd-pam
+        - tuned-ppd
 
   - type: systemd
     system:
       enabled:
         - greetd.service
+        - tuned.service
+        - tuned-ppd.service
 
   - type: script
     scripts:

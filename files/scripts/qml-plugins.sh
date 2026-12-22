@@ -11,5 +11,6 @@ for module in logind search; do
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DQML_INSTALL_DIR=/usr/lib64/qt6/qml
   cmake --build "/tmp/build-${module}"
+  ctest --test-dir "/tmp/build-${module}" --output-on-failure --no-tests=error
   DESTDIR=/out cmake --install "/tmp/build-${module}"
 done
