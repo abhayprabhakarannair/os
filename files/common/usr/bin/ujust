@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+exec just --justfile /usr/share/ujust/justfile "$@"

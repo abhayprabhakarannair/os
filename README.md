@@ -12,7 +12,7 @@ daredevil is based on Fedora bootc and runs MangoWC with Quickshell, behind a gr
 
 Write the device's ISO to a USB stick and boot it. The installer needs internet to download the exact OS image verified when the ISO was built. After install, signed updates track `latest` and are staged for the next reboot. Rebuild the ISO from Actions → iso → Run workflow.
 
-The image includes Fedora's Secure Boot and TPM2 tooling. The installer does not automatically enroll a disk for TPM2 unlock.
+The installer does not enroll an encrypted disk for TPM2 unlock; run `ujust setup-luks-tpm-unlock` after the first boot.
 
 To build an offline installer, run the following from this repository with `podman`, `skopeo`, and `cosign` available to root:
 
@@ -37,6 +37,14 @@ After booting into daredevil, switch to the signed update channel:
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/daredevil:latest &&
   systemctl reboot
 ```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `ujust update` | Updates the OS image, Flatpaks, and Distrobox containers. Reboot to use the new OS image. |
+| `ujust setup-luks-tpm-unlock` | Unlocks the encrypted root disk with the TPM at boot, optionally with a PIN. The passphrase keeps working. |
+| `ujust remove-luks-tpm-unlock` | Removes TPM2 unlock. |
 
 ## Verify
 

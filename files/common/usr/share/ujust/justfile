@@ -1,0 +1,16 @@
+_default:
+    @ujust --list --unsorted
+
+# Update the OS image, Flatpaks, and Distrobox containers
+update:
+    sudo bootc upgrade
+    flatpak update -y
+    distrobox upgrade --all
+
+# Unlock the encrypted root disk with the TPM at boot
+setup-luks-tpm-unlock:
+    @sudo /usr/libexec/luks-tpm2-unlock enable
+
+# Go back to unlocking the root disk with a passphrase only
+remove-luks-tpm-unlock:
+    @sudo /usr/libexec/luks-tpm2-unlock disable
