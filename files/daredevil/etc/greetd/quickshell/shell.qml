@@ -78,6 +78,7 @@ ShellRoot {
       root.reset();
       root.message = error;
       root.failed = true;
+      lock.locked = true;
       Greetd.cancelSession();
     }
 
