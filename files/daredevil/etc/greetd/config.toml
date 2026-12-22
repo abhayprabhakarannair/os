@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "mango -c /etc/greetd/mango.conf"
+command = "systemd-cat -t greeter mango -c /etc/greetd/mango.conf"
 user = "greetd"

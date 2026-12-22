@@ -1,6 +1,7 @@
 ARG FEDORA
 FROM quay.io/fedora/fedora-bootc:${FEDORA}
 
+ARG FEDORA
 ARG IMAGE
 
 RUN dnf -y install \
@@ -12,6 +13,7 @@ RUN dnf -y install \
         net-tools \
         grub2-efi-x64-cdboot \
         plymouth \
+        plymouth-system-theme \
         default-fonts-core-sans \
         default-fonts-other-sans \
         xorrisofs \
@@ -43,6 +45,14 @@ mount --bind /mnt/sysimage /mnt/sysroot/sysroot
 chroot /mnt/sysroot bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE}
 umount /mnt/sysroot/sysroot
 %end
+EOT
+
+# Without this, Anaconda calls itself "anaconda bluesky" and shows a pre-release warning.
+COPY <<EOT /.buildstamp
+[Main]
+Product=Fedora
+Version=${FEDORA}
+IsFinal=True
 EOT
 
 # What lorax normally does to make anaconda boot.
