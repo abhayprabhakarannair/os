@@ -1,5 +1,4 @@
 #!/usr/bin/bash
-# Get online and apply the dotfiles. mango-session starts the desktop when this exits.
 
 online() {
     curl -fsSo /dev/null --max-time 5 https://github.com 2>/dev/null

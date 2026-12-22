@@ -1,5 +1,4 @@
 #!/usr/bin/bash
-# Usage: luks-tpm2-unlock enable|disable
 set -euo pipefail
 
 confirm() {
