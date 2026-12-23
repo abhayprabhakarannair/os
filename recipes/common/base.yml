@@ -33,6 +33,7 @@ modules:
         - speech-dispatcher
       packages:
         - fastfetch
+        - glibc-langpack-en
         - tailscale
         - syncthing
         - chezmoi
