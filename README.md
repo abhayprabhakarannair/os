@@ -5,7 +5,7 @@
 | daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
 | devil | `ghcr.io/abhayprabhakarannair/devil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/devil-installer) |
 
-daredevil is a Fedora bootc image built with [BlueBuild](https://blue-build.org). It runs MangoWC and Quickshell and ships firmware for the AMD and Realtek hardware in the ThinkPad E14 Gen 6 (Ryzen 7 7735U). Firewalld is enabled and SSH is off by default. Press Esc during the splash for boot messages, or during the GRUB timeout for the boot menu.
+daredevil is a Fedora bootc image built with [BlueBuild](https://blue-build.org). It runs MangoWC and Quickshell and ships firmware for the AMD and Realtek hardware in the ThinkPad E14 Gen 6 (Ryzen 7 7735U). Firewalld defaults to `public` with `ssh` removed and `41641/udp` added for direct Tailscale connections (keeping the zone's other defaults such as `dhcpv6-client` / `mdns`), while `tailscale0` is trusted for tailnet access. SSH is off by default. Press Esc during the splash for boot messages, or during the GRUB timeout for the boot menu.
 
 devil is a couch gaming PC image based on Bazzite Deck (`ghcr.io/ublue-os/bazzite-deck:stable`) for AMD hardware. It boots into Steam Game Mode with Bazzite's default desktop as a fallback, layers `chezmoi` and `syncthing`, and enables Tailscale. Firewalld defaults to `public` with `ssh` removed and `41641/udp` added for direct Tailscale connections (keeping the zone's other defaults such as `dhcpv6-client` / `mdns`), while `tailscale0` is trusted for tailnet access. SSH is off by default. For always-running user services or Podman Quadlets that survive Game Mode ↔ Desktop switches, run `loginctl enable-linger "$USER"` once after first boot.
 
@@ -22,7 +22,7 @@ To enable TPM2 unlock for an encrypted root disk, run `ujust setup-luks-tpm-unlo
 Run from this repository with `podman`, `skopeo`, and `cosign` available to root:
 
 ```bash
-tools/offline-iso daredevil
+tools/offline-iso daredevil # or devil
 ```
 
 Each build prints the ISO path and puts the ISO, checksum, and provenance in a new directory under `out/`. Pass an output directory as the second argument to override `out/`.
@@ -31,7 +31,7 @@ The image cache defaults to `/var/cache/os-offline-iso`. Set `OFFLINE_ISO_CACHE`
 
 ## Switch from Fedora Atomic
 
-Verify and switch to the exact image using `skopeo` and `cosign`:
+Verify and switch to the exact image using `skopeo` and `cosign` (replace `daredevil` with `devil` for the gaming PC):
 
 ```bash
 image=$(tools/verified-image ghcr.io/abhayprabhakarannair/daredevil:latest) &&
@@ -39,14 +39,16 @@ image=$(tools/verified-image ghcr.io/abhayprabhakarannair/daredevil:latest) &&
   systemctl reboot
 ```
 
-After booting into daredevil, switch to the signed update channel:
+After booting into the image, switch to the signed update channel:
 
 ```bash
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/daredevil:latest &&
   systemctl reboot
 ```
 
-## Commands
+## Commands (`daredevil`)
+
+`devil` ships Bazzite's built-in `ujust` (including `ujust update`, `ujust setup-luks-tpm-unlock`, and `ujust remove-luks-tpm-unlock`).
 
 | Command | What it does |
 |---|---|
@@ -58,4 +60,5 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/abhayprabhakarannair/dar
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/abhayprabhakarannair/daredevil
+cosign verify --key cosign.pub ghcr.io/abhayprabhakarannair/devil
 ```
