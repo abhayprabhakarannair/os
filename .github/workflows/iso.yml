@@ -58,6 +58,8 @@ jobs:
           ostreecontainer --url=$SOURCE_IMAGE --transport=registry --no-signature-verification
           %post --erroronfail
           bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE
+          # Anaconda writes files under /etc and /var/home without target SELinux labels, blocking rpm-ostreed and sddm.
+          setfiles /etc/selinux/targeted/contexts/files/file_contexts /etc /var/home
           %end
           KS
           mkksiso --ks "$DEVICE.ks" netinst.iso "$DEVICE.iso"

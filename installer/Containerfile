@@ -40,8 +40,10 @@ bootc --source-imgref oci:/usr/share/os-installer/image:latest --target-imgref $
 set -e
 # The kickstart bootc command leaves /sysroot empty in the new system, but bootc switch needs it.
 mount --bind /mnt/sysimage /mnt/sysroot/sysroot
+trap "umount /mnt/sysroot/sysroot" EXIT
 chroot /mnt/sysroot bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE}
-umount /mnt/sysroot/sysroot
+# Anaconda writes files under /etc and /var/home without target SELinux labels, blocking rpm-ostreed and sddm.
+chroot /mnt/sysroot setfiles /etc/selinux/targeted/contexts/files/file_contexts /etc /var/home
 %end
 EOT
 
