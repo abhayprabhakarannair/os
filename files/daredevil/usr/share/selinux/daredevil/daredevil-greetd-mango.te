@@ -1,0 +1,17 @@
+module daredevil-greetd-mango 1.0;
+
+require {
+	type xdm_t;
+	type xdm_etc_t;
+	type systemd_unit_file_t;
+	class dir watch;
+	class file watch;
+	class service { start stop };
+}
+
+# Allow greetd/mango/qs (running in xdm_t) to manage user session targets.
+allow xdm_t systemd_unit_file_t:service { start stop };
+
+# Allow mango and qs to watch /etc/greetd and /etc/greetd/quickshell.
+allow xdm_t xdm_etc_t:dir watch;
+allow xdm_t xdm_etc_t:file watch;

@@ -1,0 +1,2 @@
+# Avoid falling back to HPET when the kernel reports a boot-time TSC warp on AMD Ryzen.
+kargs = ["tsc=reliable"]

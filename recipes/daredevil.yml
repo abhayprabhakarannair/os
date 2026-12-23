@@ -95,6 +95,7 @@ modules:
   - type: script
     scripts:
       - fingerprint.sh
+      - selinux-greetd-mango.sh
 
   # Regenerate after installing the splash theme and driver configuration.
   - type: initramfs
