@@ -21,6 +21,7 @@ modules:
   - type: systemd
     system:
       enabled:
+        - firewalld.service
         - tailscaled.service
       disabled:
         - sshd.service
