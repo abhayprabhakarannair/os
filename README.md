@@ -3,14 +3,17 @@
 | Device | Image | Installer |
 |---|---|---|
 | daredevil | `ghcr.io/abhayprabhakarannair/daredevil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/daredevil-installer) |
+| devil | `ghcr.io/abhayprabhakarannair/devil` | [Download](https://github.com/abhayprabhakarannair/os/releases/tag/devil-installer) |
 
 daredevil is a Fedora bootc image built with [BlueBuild](https://blue-build.org). It runs MangoWC and Quickshell and ships firmware for the AMD and Realtek hardware in the ThinkPad E14 Gen 6 (Ryzen 7 7735U). Firewalld is enabled and SSH is off by default. Press Esc during the splash for boot messages, or during the GRUB timeout for the boot menu.
+
+devil is a couch gaming PC image based on Bazzite Deck (`ghcr.io/ublue-os/bazzite-deck:stable`) for AMD hardware. It boots into Steam Game Mode with Bazzite's default desktop as a fallback, layers `chezmoi` and `syncthing`, and enables Tailscale. Firewalld defaults to `public` with `ssh` removed and `41641/udp` added for direct Tailscale connections (keeping the zone's other defaults such as `dhcpv6-client` / `mdns`), while `tailscale0` is trusted for tailnet access. SSH is off by default. For always-running user services or Podman Quadlets that survive Game Mode ↔ Desktop switches, run `loginctl enable-linger "$USER"` once after first boot.
 
 ## Install
 
 Boot from a USB stick written with the ISO. The online installer downloads the image digest verified when the ISO was built. After installation, signed updates track `latest` and take effect on reboot. Rebuild the online ISO from Actions → iso → Run workflow.
 
-On first login, a terminal helps you connect to Wi-Fi, applies the dotfiles, and then starts the desktop.
+On `daredevil`, first login opens a terminal that helps you connect to Wi-Fi, applies the dotfiles, and then starts the desktop.
 
 To enable TPM2 unlock for an encrypted root disk, run `ujust setup-luks-tpm-unlock` after first boot.
 

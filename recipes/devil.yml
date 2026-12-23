@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: devil
+description: OS image for devil.
+
+base-image: ghcr.io/ublue-os/bazzite-deck
+image-version: stable
+
+modules:
+  - type: files
+    files:
+      - source: devil
+        destination: /
+
+  - type: dnf
+    install:
+      packages:
+        - chezmoi
+        - syncthing
+
+  - type: systemd
+    system:
+      enabled:
+        - firewalld.service
+        - tailscaled.service
+      disabled:
+        - sshd.service
+    user:
+      enabled:
+        - syncthing.service
+
+  - type: script
+    scripts:
+      - tailscale-firewall.sh
+
+  - type: signing
