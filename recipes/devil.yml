@@ -18,6 +18,12 @@ modules:
         - chezmoi
         - syncthing
 
+  - type: fonts
+    fonts:
+      nerd-fonts:
+        - IBMPlexMono
+        - NerdFontsSymbolsOnly
+
   - type: systemd
     system:
       enabled:
