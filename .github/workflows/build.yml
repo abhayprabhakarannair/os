@@ -26,6 +26,7 @@ jobs:
       matrix:
         recipe:
           - daredevil.yml
+          - devil.yml
     steps:
       - name: Build Custom Image
         uses: blue-build/github-action@v1.14
