@@ -26,6 +26,12 @@ modules:
         - rsync
         - tailscale
         - zram-generator-defaults
+
+        # homelab's Ansible roles need these, and can't install them on a read-only /usr.
+        - postgresql
+        - python3-libdnf5
+        - python3-libselinux
+        - python3-psycopg2
     # The VM only has virtio devices.
     remove:
       auto-remove: false
@@ -44,7 +50,6 @@ modules:
 
   - type: script
     scripts:
-      - tailscale-firewall.sh
-      - public-ssh.sh
+      - mephisto-firewall.sh
 
   - type: signing
