@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Import the oracle disk image into Oracle Cloud as a custom image for the Always Free Arm shape.
+# Import the mephisto disk image into Oracle Cloud as a custom image for the Always Free Arm shape.
 disk=${1:?usage: tools/oracle-import <disk.qcow2>}
 [[ -f $disk ]] || { echo "No such file: $disk" >&2; exit 1; }
 bucket=${OCI_BUCKET:-os-images}

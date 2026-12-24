@@ -15,7 +15,7 @@ concurrency:
 jobs:
   bluebuild:
     name: Build Custom Image
-    runs-on: ${{ matrix.recipe == 'oracle.yml' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.recipe == 'mephisto.yml' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -27,7 +27,7 @@ jobs:
         recipe:
           - daredevil.yml
           - devil.yml
-          - oracle.yml
+          - mephisto.yml
     steps:
       - name: Build Custom Image
         uses: blue-build/github-action@v1.14
