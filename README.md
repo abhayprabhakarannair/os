@@ -10,7 +10,7 @@ daredevil is a Fedora bootc image built with [BlueBuild](https://blue-build.org)
 
 devil is a couch gaming PC image based on Bazzite Deck (`ghcr.io/ublue-os/bazzite-deck:stable`) for AMD hardware. It boots into Steam Game Mode with Bazzite's default desktop as a fallback, layers `chezmoi` and `syncthing`, and enables Tailscale. Firewalld defaults to `public` with `ssh` removed and `41641/udp` added for direct Tailscale connections (keeping the zone's other defaults such as `dhcpv6-client` / `mdns`), while `tailscale0` is trusted for tailnet access. SSH is off by default. For always-running user services or Podman Quadlets that survive Game Mode ↔ Desktop switches, run `loginctl enable-linger "$USER"` once after first boot.
 
-mephisto is a headless Fedora bootc image for the Arm VM in [Oracle Cloud's Always Free tier](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) (`VM.Standard.A1.Flex`, up to 2 OCPUs and 12 GB of memory). It has Podman, Tailscale, and cloud-init, which creates the `fedora` user with the SSH key you choose at launch. Firewalld is set up like the other devices, except that SSH is open on `public` and accepts keys only. It doesn't run on the x86 `VM.Standard.E2.1.Micro` shape.
+mephisto is a headless Fedora bootc image for the Arm VM in [Oracle Cloud's Always Free tier](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) (`VM.Standard.A1.Flex`, up to 2 OCPUs and 12 GB of memory). It has Podman, Tailscale, and cloud-init, which creates the `abhay` user with the SSH key you choose at launch. Firewalld is set up like the other devices, except that SSH is open on `public` and accepts keys only. It doesn't run on the x86 `VM.Standard.E2.1.Micro` shape.
 
 ## Install
 
@@ -22,6 +22,8 @@ To enable TPM2 unlock for an encrypted root disk, run `ujust setup-luks-tpm-unlo
 
 ## Install on Oracle Cloud
 
+These steps create a new VM, so the free allowance must have room for it. An existing VM with 2 OCPUs or a 200 GB boot volume uses it all. Terminating one to make room can leave you waiting for free Arm capacity, and Oracle only [replaces a boot volume](https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/replacingbootvolume.htm) with an image of the same Linux distribution.
+
 1. Run Actions → mephisto-disk → Run workflow, then download the disk image from the `mephisto-disk` release.
 2. With the [`oci` CLI](https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm) configured and `jq` installed, import it as a custom image. This picks UEFI firmware, which Arm VMs need and the console's import form can't set.
 
@@ -29,8 +31,8 @@ To enable TPM2 unlock for an encrypted root disk, run `ujust setup-luks-tpm-unlo
    tools/oracle-import mephisto-*.qcow2
    ```
 
-3. In the console, create an instance named `mephisto` from the custom image in your home region. Choose `VM.Standard.A1.Flex` with at most 2 OCPUs and 12 GB, a public IP, and your SSH key. Boot and block volumes share 200 GB of free storage, and the root filesystem grows to fill the boot volume.
-4. Connect with `ssh fedora@<public-ip>`, then run `sudo tailscale up`. For direct Tailscale connections, allow ingress on `41641/udp` in the subnet's security list.
+3. In the console, create an instance named `mephisto` from the custom image in your home region. Choose `VM.Standard.A1.Flex` with at most 2 OCPUs and 12 GB, a public IP, and your SSH key. The key can't be changed in the VM's metadata later. Boot and block volumes share 200 GB of free storage, and the root filesystem grows to fill the boot volume.
+4. Connect with `ssh abhay@<public-ip>`, then run `sudo tailscale up`. For direct Tailscale connections, allow ingress on `41641/udp` in the subnet's security list.
 5. Once SSH over Tailscale works, you can close public SSH:
 
    ```bash
