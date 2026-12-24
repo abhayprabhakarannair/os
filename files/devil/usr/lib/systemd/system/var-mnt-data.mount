@@ -1,0 +1,16 @@
+[Unit]
+Description=Extra storage drive (AI models, containers, data)
+After=local-fs-pre.target
+Before=local-fs.target umount.target
+Conflicts=umount.target
+DefaultDependencies=no
+
+[Mount]
+What=/dev/disk/by-label/data
+Where=/var/mnt/data
+Type=ext4
+Options=defaults,noatime
+TimeoutSec=5
+
+[Install]
+WantedBy=local-fs.target
