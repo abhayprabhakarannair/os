@@ -29,6 +29,7 @@ modules:
       enabled:
         - firewalld.service
         - tailscaled.service
+        - var-mnt-data.mount
       disabled:
         - sshd.service
     user:
