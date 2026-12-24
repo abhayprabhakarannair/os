@@ -1,0 +1,5 @@
+[install]
+enforce-container-sigpolicy = true
+
+[install.filesystem.root]
+type = "xfs"

@@ -1,0 +1,2 @@
+# The OCI console connection and console history read the Arm serial port.
+kargs = ["console=ttyAMA0,115200"]

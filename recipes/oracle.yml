@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: oracle
+description: OS image for the Oracle Cloud Always Free Arm VM.
+
+base-image: quay.io/fedora/fedora-bootc
+image-version: latest
+
+modules:
+  - type: files
+    files:
+      - source: oracle
+        destination: /
+      - source: common/usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
+        destination: /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
+
+  - type: dnf
+    install:
+      packages:
+        - chezmoi
+        - cloud-init
+        - firewalld
+        - git-core
+        - glibc-langpack-en
+        - htop
+        - rsync
+        - tailscale
+        - zram-generator-defaults
+    # The VM only has virtio devices.
+    remove:
+      auto-remove: false
+      packages:
+        - "*-firmware*"
+
+  - type: systemd
+    system:
+      enabled:
+        - bootc-fetch-apply-updates.timer
+        # Fedora's presets miss this unit, and without it cloud-init never creates the user or SSH keys.
+        - cloud-init-network.service
+        - firewalld.service
+        - sshd.service
+        - tailscaled.service
+
+  - type: script
+    scripts:
+      - tailscale-firewall.sh
+      - public-ssh.sh
+
+  - type: signing

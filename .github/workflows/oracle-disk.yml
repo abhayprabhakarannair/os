@@ -1,0 +1,57 @@
+name: oracle-disk
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oracle-disk
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  disk:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/oracle:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Verify the OS image
+        run: |
+          source_image=$(tools/verified-image "$IMAGE")
+          printf 'SOURCE_IMAGE=%s\n' "$source_image" >> "$GITHUB_ENV"
+
+      - name: Build disk image for the verified digest
+        run: |
+          mkdir output
+          sudo podman pull "$SOURCE_IMAGE"
+          sudo podman run --rm --privileged \
+            -v "$PWD/output":/output -v /var/lib/containers/storage:/var/lib/containers/storage \
+            ghcr.io/osbuild/image-builder-cli:latest build --output-dir /output --output-name oracle \
+            --bootc-ref "$SOURCE_IMAGE" --bootc-target-ref "$IMAGE" qcow2
+          sudo chown -R "$USER" output
+          ls -lh output
+
+      - name: Publish disk image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          asset="oracle-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.qcow2"
+          mv output/oracle.qcow2 "$asset"
+          notes=$(printf '[Download the disk image](%s/%s/releases/download/oracle-disk/%s)\n\nImport it with `tools/oracle-import`.\n\nOS image: %s\n' \
+            "$GITHUB_SERVER_URL" "$GH_REPO" "$asset" "$SOURCE_IMAGE")
+          gh release view oracle-disk >/dev/null 2>&1 ||
+            gh release create oracle-disk --title 'oracle disk image' --notes "$notes" --latest=false
+          gh release upload oracle-disk "$asset"
+          gh release edit oracle-disk --notes "$notes"

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Import the oracle disk image into Oracle Cloud as a custom image for the Always Free Arm shape.
+disk=${1:?usage: tools/oracle-import <disk.qcow2>}
+[[ -f $disk ]] || { echo "No such file: $disk" >&2; exit 1; }
+bucket=${OCI_BUCKET:-os-images}
+object=$(basename "$disk")
+shape=VM.Standard.A1.Flex
+
+# Always Free instances only exist in the home region.
+region=$(oci iam region-subscription list --query 'data[?"is-home-region"] | [0]."region-name"' --raw-output)
+oci() { command oci --region "$region" "$@"; }
+compartment=${OCI_COMPARTMENT:-$(oci iam availability-domain list --query 'data[0]."compartment-id"' --raw-output)}
+namespace=$(oci os ns get --query data --raw-output)
+
+if ! oci os bucket get --bucket-name "$bucket" >/dev/null 2>&1; then
+    oci os bucket create --compartment-id "$compartment" --name "$bucket" >/dev/null
+fi
+echo "Uploading $object to $bucket in $region" >&2
+oci os object put --bucket-name "$bucket" --file "$disk" --name "$object" --force >/dev/null
+
+# Imports default to BIOS firmware, which Arm VMs cannot boot, and it cannot be changed at launch.
+# `oci compute image import` has no option for it, so call the API directly.
+request=$(jq -n --arg compartment "$compartment" --arg namespace "$namespace" --arg bucket "$bucket" --arg object "$object" '{
+    compartmentId: $compartment,
+    displayName: ($object | rtrimstr(".qcow2")),
+    launchMode: "CUSTOM",
+    launchOptions: {
+        firmware: "UEFI_64",
+        bootVolumeType: "PARAVIRTUALIZED",
+        networkType: "PARAVIRTUALIZED",
+        remoteDataVolumeType: "PARAVIRTUALIZED"
+    },
+    imageSourceDetails: {
+        sourceType: "objectStorageTuple",
+        namespaceName: $namespace,
+        bucketName: $bucket,
+        objectName: $object,
+        sourceImageType: "QCOW2",
+        operatingSystem: "Fedora"
+    }
+}')
+image=$(oci raw-request --http-method POST --target-uri "https://iaas.$region.oraclecloud.com/20160918/images" \
+    --request-body "$request" | jq -er '.data.id // (.data | tostring | error)')
+
+echo "Importing $image" >&2
+while :; do
+    state=$(oci compute image get --image-id "$image" --query 'data."lifecycle-state"' --raw-output)
+    case $state in
+        AVAILABLE) break ;;
+        IMPORTING | PROVISIONING) sleep 30 ;;
+        *) echo "Import failed: $state" >&2; exit 1 ;;
+    esac
+done
+
+firmware=$(oci compute image get --image-id "$image" --query 'data."launch-options".firmware' --raw-output)
+[[ $firmware == UEFI_64 ]] || { echo "Image has $firmware firmware, but Arm VMs need UEFI_64" >&2; exit 1; }
+oci compute image-shape-compatibility-entry add --image-id "$image" --shape-name "$shape" >/dev/null
+
+# The custom image is a copy, so the upload only uses up Always Free storage.
+oci os object delete --bucket-name "$bucket" --object-name "$object" --force >/dev/null
+printf '%s\n' "$image"
