@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: mephisto
+description: OS image for the Oracle Cloud Always Free Arm VM.
+
+base-image: quay.io/fedora/fedora-bootc
+image-version: latest
+
+modules:
+  - type: files
+    files:
+      - source: mephisto
+        destination: /
+      - source: common/usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
+        destination: /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
+
+  - type: dnf
+    install:
+      packages:
+        - chezmoi
+        - cloud-init
+        - firewalld
+        - git-core
+        - glibc-langpack-en
+        - htop
+        - rsync
+        - tailscale
+        - zram-generator-defaults
+
+        # homelab's Ansible roles need these, and can't install them on a read-only /usr.
+        - postgresql
+        - python3-libdnf5
+        - python3-libselinux
+        - python3-psycopg2
+    # The VM only has virtio devices.
+    remove:
+      auto-remove: false
+      packages:
+        - "*-firmware*"
+
+  - type: systemd
+    system:
+      enabled:
+        - bootc-fetch-apply-updates.timer
+        # Fedora's presets miss this unit, and without it cloud-init never creates the user or SSH keys.
+        - cloud-init-network.service
+        - firewalld.service
+        - sshd.service
+        - tailscaled.service
+
+  - type: script
+    scripts:
+      - mephisto-firewall.sh
+
+  - type: signing
