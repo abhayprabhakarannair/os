@@ -1,4 +1,10 @@
-{config, pkgs, theme, ...}: {
+{config, lib, pkgs, theme, ...}: let
+  renderTheme = file:
+    builtins.replaceStrings
+      (lib.imap0 (i: _: "@ansi${toString i}@") theme.ansi)
+      theme.ansi
+      (theme.render file);
+in {
   programs.emacs = {
     enable = true;
     package = pkgs.emacs-pgtk;
@@ -19,6 +25,6 @@
     pkgs.fd # Search tools for Consult
     pkgs.ripgrep
     # Emacs loads default.el by itself, after init.el
-    (pkgs.writeTextDir "share/emacs/site-lisp/default.el" (theme.render ./graphite.el.in))
+    (pkgs.writeTextDir "share/emacs/site-lisp/default.el" (renderTheme ./graphite.el.in))
   ];
 }
