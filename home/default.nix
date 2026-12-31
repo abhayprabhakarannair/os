@@ -23,6 +23,7 @@
     pkgs.unstable.claude-code
     pkgs.unstable.codex
     pkgs.unstable.t3code
+    pkgs.unstable.antigravity-cli
   ];
 
   xdg.mimeApps = {

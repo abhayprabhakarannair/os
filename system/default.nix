@@ -48,6 +48,7 @@
   environment.systemPackages = [pkgs.gitMinimal pkgs.emacs-pgtk];
   programs.fish.enable = true;
   programs.nano.enable = false;
+  programs.nix-ld.enable = true;
   environment.variables = {
     EDITOR = "emacs -nw";
     VISUAL = "emacs -nw";
