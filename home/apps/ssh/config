@@ -1,0 +1,7 @@
+Host github.com
+  User git
+  IdentityFile ~/.ssh/github
+  IdentitiesOnly yes
+
+Host *
+  ServerAliveInterval 60

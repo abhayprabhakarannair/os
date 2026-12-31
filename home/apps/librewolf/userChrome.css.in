@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark !important;
+  --toolbox-background-gradient: none !important;
+  --toolbox-background-color: #@base@ !important;
+  --toolbox-background-color-inactive: #@base@ !important;
+  --toolbox-text-color: #@text@ !important;
+  --toolbox-text-color-inactive: #@muted@ !important;
+  --toolbar-background-color: #@base@ !important;
+  --toolbar-text-color: #@text@ !important;
+  --toolbarbutton-icon-fill: #@text@ !important;
+  --toolbarbutton-background-color-hover: #@inactive@ !important;
+  --toolbarbutton-background-color-active: #@inactive@ !important;
+  --color-accent-primary: #@bright@ !important;
+
+  --toolbar-field-background-color: #@panel@ !important;
+  --toolbar-field-text-color: #@text@ !important;
+  --toolbar-field-background-color-focus: #@panel@ !important;
+  --toolbar-field-text-color-focus: #@bright@ !important;
+  --toolbar-field-border-color-focus: #@focus@ !important;
+  --urlbarview-background-color-selected: #@inactive@ !important;
+  --urlbarview-text-color-selected: #@bright@ !important;
+
+  --sidebar-background-color: #@base@ !important;
+  --sidebar-text-color: #@text@ !important;
+  --tab-background-color-selected: #@inactive@ !important;
+  --tab-text-color-selected: #@bright@ !important;
+  --tab-border-color-accent: linear-gradient(#@focus@, #@focus@) !important;
+
+  --panel-background-color: #@panel@ !important;
+  --panel-text-color: #@text@ !important;
+  --panel-border-color: #@inactive@ !important;
+  --chrome-content-separator-color: #@inactive@ !important;
+  --tabpanel-background-color: #@base@ !important;
+}
