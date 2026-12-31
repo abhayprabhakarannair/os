@@ -15,6 +15,7 @@
 
   home.packages = [
     pkgs.brightnessctl
+    pkgs.fastfetch
     pkgs.google-chrome
     pkgs.imv
     pkgs.pavucontrol

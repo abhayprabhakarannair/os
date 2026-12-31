@@ -27,7 +27,7 @@ Needs: UEFI machine, NixOS USB, internet.
    git push
    ```
 
-Optional: `bootctl status` (shows Secure Boot), `fprintd-enroll`, `sudo tailscale up --ssh`.
+Optional: `bootctl status` (shows Secure Boot), `fprintd-enroll`, `tailscale up`.
 
 ## Secure Boot not enrolled
 

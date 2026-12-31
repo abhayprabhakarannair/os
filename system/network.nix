@@ -1,4 +1,4 @@
-{
+{user, ...}: {
   networking = {
     networkmanager.enable = true;
     nftables.enable = true;
@@ -9,6 +9,6 @@
 
   services.tailscale = {
     enable = true;
-    extraSetFlags = ["--ssh"];
+    extraSetFlags = ["--operator=${user.name}"]; # No sudo
   };
 }
