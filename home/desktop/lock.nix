@@ -1,4 +1,4 @@
-{osConfig, pkgs, theme, ...}: let
+{pkgs, theme, ...}: let
   inherit (theme.palette) base panel focus muted text alert;
   # The pause gives it time to cover the screen before sleep
   lock = "${pkgs.hyprlock}/bin/hyprlock & ${pkgs.coreutils}/bin/sleep 1";
@@ -35,7 +35,7 @@ in {
   programs.hyprlock = {
     enable = true;
     settings = {
-      auth.fingerprint.enabled = osConfig.services.fprintd.enable;
+      auth.fingerprint.enabled = false;
       animations.enabled = false;
       general.immediate_render = true; # Lock first, then load the wallpaper
       background = {

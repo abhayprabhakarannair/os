@@ -1,4 +1,4 @@
-{pkgs, user, ...}: {
+{config, lib, pkgs, user, ...}: {
   imports = [
     ./boot.nix
     ./desktop.nix
@@ -26,10 +26,13 @@
   services.power-profiles-daemon.enable = true;
   security.rtkit.enable = true;
 
-  # Hyprlock reads the finger by itself, next to the password
+  # Password first; empty Enter falls through to fingerprint (avoids keeping the sensor LED on)
   security.pam.services.login.fprintAuth = false;
-  security.pam.services.hyprlock.fprintAuth = false;
-
+  security.pam.services.hyprlock = {
+    fprintAuth = true;
+    rules.auth.fprintd.order = lib.mkForce (config.security.pam.services.hyprlock.rules.auth.unix.order + 10);
+  };
+  
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

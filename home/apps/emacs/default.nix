@@ -13,6 +13,8 @@ in {
       epkgs.corfu
       epkgs.magit
       epkgs.vertico
+      epkgs.nix-mode
+      epkgs.markdown-mode
       epkgs.vterm
       epkgs.xclip
       (epkgs.treesit-grammars.with-grammars (g: [g.tree-sitter-rust g.tree-sitter-tsx g.tree-sitter-typescript]))
