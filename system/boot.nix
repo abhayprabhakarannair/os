@@ -1,10 +1,13 @@
-{inputs, pkgs, ...}: {
-  imports = [inputs.lanzaboote.nixosModules.lanzaboote];
+{ inputs, pkgs, ... }: {
+  imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
 
-  environment.systemPackages = [pkgs.sbctl];
+  environment.systemPackages = [ pkgs.sbctl ];
 
   boot = {
-    kernelParams = ["zswap.enabled=1" "quiet"];
+    kernelParams = [
+      "zswap.enabled=1"
+      "quiet"
+    ];
     kernelPackages = pkgs.linuxPackages_zen;
     consoleLogLevel = 3;
     plymouth.enable = true;

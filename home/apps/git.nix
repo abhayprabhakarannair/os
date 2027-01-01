@@ -1,4 +1,4 @@
-{user, ...}: {
+{ user, ... }: {
   programs.git = {
     enable = true;
     # "Verified" on GitHub

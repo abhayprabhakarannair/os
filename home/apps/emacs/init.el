@@ -48,7 +48,11 @@
 
 ;; Language server for Rust and TypeScript (languages.nix)
 (use-package eglot
-  :hook ((rust-ts-mode typescript-ts-mode tsx-ts-mode) . eglot-ensure))
+  :hook ((rust-ts-mode typescript-ts-mode tsx-ts-mode nix-mode) . eglot-ensure)
+  :bind (:map eglot-mode-map ("C-c f" . eglot-format-buffer))
+  :config (add-hook 'eglot-managed-mode-hook
+		    (lambda ()
+		      (add-hook 'before-save-hook #'eglot-format-buffer nil t))))
 
 ;; Completion popup
 (use-package corfu

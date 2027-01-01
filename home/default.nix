@@ -1,4 +1,10 @@
-{lib, osConfig, pkgs, ...}: {
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+{
   imports = [
     ./apps/emacs
     ./apps/fish.nix
@@ -15,7 +21,6 @@
 
   home.packages = [
     pkgs.brightnessctl
-    pkgs.fastfetch
     pkgs.google-chrome
     pkgs.imv
     pkgs.pavucontrol
@@ -37,7 +42,33 @@
       "application/x-terminal-emulator" = "kitty.desktop";
       "inode/directory" = "thunar.desktop";
     }
-    // lib.genAttrs (map (type: "image/${type}") ["avif" "gif" "heic" "jpeg" "png" "svg+xml" "webp"])
-      (_: "imv-dir.desktop");
+    // lib.genAttrs (map (type: "image/${type}") [
+      "avif"
+      "gif"
+      "heic"
+      "jpeg"
+      "png"
+      "svg+xml"
+      "webp"
+    ]) (_: "imv-dir.desktop");
   };
+
+  programs.fastfetch = {
+    enable = true;
+    settings = {
+      logo.type = "none";
+      modules = [
+        "title"
+        "separator"
+        "os"
+        "kernel"
+        "uptime"
+        "wm"
+        "memory"
+        "disk"
+        "battery"
+      ];
+    };
+  };
+
 }

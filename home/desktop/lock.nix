@@ -1,12 +1,25 @@
-{pkgs, theme, ...}: let
-  inherit (theme.palette) base panel focus muted text alert;
+{ pkgs, theme, ... }:
+let
+  inherit (theme.palette)
+    base
+    panel
+    focus
+    muted
+    text
+    alert
+    ;
   # The pause gives it time to cover the screen before sleep
   lock = "${pkgs.hyprlock}/bin/hyprlock & ${pkgs.coreutils}/bin/sleep 1";
   screen = state: "${pkgs.wlopm}/bin/wlopm --${state} '*'";
 
   caffeine = pkgs.writeShellApplication {
     name = "caffeine";
-    runtimeInputs = [pkgs.libnotify pkgs.procps pkgs.util-linux pkgs.wlinhibit];
+    runtimeInputs = [
+      pkgs.libnotify
+      pkgs.procps
+      pkgs.util-linux
+      pkgs.wlinhibit
+    ];
     text = ''
       if pkill -x wlinhibit; then
         notify-send -t 3000 "Caffeine off"
@@ -16,15 +29,26 @@
       fi
     '';
   };
-in {
-  home.packages = [caffeine];
+in
+{
+  home.packages = [ caffeine ];
 
   services.swayidle = {
     enable = true;
     timeouts = [
-      {timeout = 300; command = lock;}
-      {timeout = 330; command = screen "off"; resumeCommand = screen "on";}
-      {timeout = 900; command = "${pkgs.systemd}/bin/systemd-ac-power || ${pkgs.systemd}/bin/systemctl suspend";}
+      {
+        timeout = 300;
+        command = lock;
+      }
+      {
+        timeout = 330;
+        command = screen "off";
+        resumeCommand = screen "on";
+      }
+      {
+        timeout = 900;
+        command = "${pkgs.systemd}/bin/systemd-ac-power || ${pkgs.systemd}/bin/systemctl suspend";
+      }
     ];
     events = {
       before-sleep = lock;

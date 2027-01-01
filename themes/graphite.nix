@@ -9,15 +9,38 @@ let
     bright = "cbcdd3";
     alert = "d59a9a";
   };
-  inherit (palette) base focus text bright alert;
+  inherit (palette)
+    base
+    focus
+    text
+    bright
+    alert
+    ;
   ansi = [
-    base alert "aabca6" "c9bb9e" "a2b4ca" "b9aaca" "9cbcbf" text
-    focus "e0abab" "b9cbb6" "d4c8af" "b2c2d4" "cbbcd6" "adcacc" bright
+    base
+    alert
+    "aabca6"
+    "c9bb9e"
+    "a2b4ca"
+    "b9aaca"
+    "9cbcbf"
+    text
+    focus
+    "e0abab"
+    "b9cbb6"
+    "d4c8af"
+    "b2c2d4"
+    "cbbcd6"
+    "adcacc"
+    bright
   ];
-in {
+in
+{
   inherit palette ansi;
 
-  render = file:
-    builtins.replaceStrings (map (name: "@${name}@") (builtins.attrNames palette))
-      (builtins.attrValues palette) (builtins.readFile file);
+  render =
+    file:
+    builtins.replaceStrings (map (name: "@${name}@") (
+      builtins.attrNames palette
+    )) (builtins.attrValues palette) (builtins.readFile file);
 }

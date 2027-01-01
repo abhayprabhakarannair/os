@@ -21,47 +21,51 @@
     };
   };
 
-  outputs = inputs@{
-    nixpkgs,
-    nixpkgs-unstable,
-    ...
-  }: let
-    sharedConfig = {
-      allowUnfree = true;
-    };
-
-    systemOverlay = _: prev: {
-      unstable = import nixpkgs-unstable {
-        system = prev.stdenv.hostPlatform.system;
-        config = sharedConfig;
+  outputs =
+    inputs@{
+      nixpkgs,
+      nixpkgs-unstable,
+      ...
+    }:
+    let
+      sharedConfig = {
+        allowUnfree = true;
       };
-    };
 
-    specialArgs = {
-      inherit inputs;
-      user = import ./user.nix;
-      theme = import ./themes/graphite.nix;
-    };
-
-    mkHost = hostname:
-      nixpkgs.lib.nixosSystem {
-        inherit specialArgs;
-
-        modules = [
-          inputs.home-manager.nixosModules.home-manager
-          {
-            nixpkgs.config = sharedConfig;
-            nixpkgs.overlays = [systemOverlay];
-            networking.hostName = hostname;
-            home-manager.extraSpecialArgs = specialArgs;
-          }
-
-          ./system
-          ./hosts/${hostname}
-        ];
+      systemOverlay = _: prev: {
+        unstable = import nixpkgs-unstable {
+          system = prev.stdenv.hostPlatform.system;
+          config = sharedConfig;
+        };
       };
-  in {
-    # Every folder in hosts/ is a machine
-    nixosConfigurations = nixpkgs.lib.genAttrs (builtins.attrNames (builtins.readDir ./hosts)) mkHost;
-  };
+
+      specialArgs = {
+        inherit inputs;
+        user = import ./user.nix;
+        theme = import ./themes/graphite.nix;
+      };
+
+      mkHost =
+        hostname:
+        nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+
+          modules = [
+            inputs.home-manager.nixosModules.home-manager
+            {
+              nixpkgs.config = sharedConfig;
+              nixpkgs.overlays = [ systemOverlay ];
+              networking.hostName = hostname;
+              home-manager.extraSpecialArgs = specialArgs;
+            }
+
+            ./system
+            ./hosts/${hostname}
+          ];
+        };
+    in
+    {
+      # Every folder in hosts/ is a machine
+      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.attrNames (builtins.readDir ./hosts)) mkHost;
+    };
 }

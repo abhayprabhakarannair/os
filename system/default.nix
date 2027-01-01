@@ -1,4 +1,11 @@
-{config, lib, pkgs, user, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  user,
+  ...
+}:
+{
   imports = [
     ./boot.nix
     ./desktop.nix
@@ -10,7 +17,10 @@
 
   nix = {
     settings = {
-      experimental-features = ["nix-command" "flakes"];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       auto-optimise-store = true;
     };
     gc = {
@@ -30,9 +40,11 @@
   security.pam.services.login.fprintAuth = false;
   security.pam.services.hyprlock = {
     fprintAuth = true;
-    rules.auth.fprintd.order = lib.mkForce (config.security.pam.services.hyprlock.rules.auth.unix.order + 10);
+    rules.auth.fprintd.order = lib.mkForce (
+      config.security.pam.services.hyprlock.rules.auth.unix.order + 10
+    );
   };
-  
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
@@ -43,12 +55,18 @@
   users.users.${user.name} = {
     isNormalUser = true;
     shell = pkgs.fish;
-    extraGroups = ["wheel" "networkmanager"];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
   };
 
   virtualisation.podman.enable = true;
 
-  environment.systemPackages = [pkgs.gitMinimal pkgs.emacs-pgtk];
+  environment.systemPackages = [
+    pkgs.gitMinimal
+    pkgs.emacs-pgtk
+  ];
   programs.fish.enable = true;
   programs.nano.enable = false;
   programs.nix-ld.enable = true;

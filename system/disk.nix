@@ -1,5 +1,5 @@
-{inputs, ...}: {
-  imports = [inputs.disko.nixosModules.disko];
+{ inputs, ... }: {
+  imports = [ inputs.disko.nixosModules.disko ];
 
   disko.devices.disk.main = {
     type = "disk";
@@ -15,9 +15,12 @@
           content = {
             type = "filesystem";
             format = "vfat";
-            extraArgs = ["-n" "BOOT"];
+            extraArgs = [
+              "-n"
+              "BOOT"
+            ];
             mountpoint = "/boot";
-            mountOptions = ["umask=0077"];
+            mountOptions = [ "umask=0077" ];
           };
         };
 
@@ -32,9 +35,13 @@
             content = {
               type = "filesystem";
               format = "xfs";
-              extraArgs = ["-f" "-L" "NixOS"];
+              extraArgs = [
+                "-f"
+                "-L"
+                "NixOS"
+              ];
               mountpoint = "/";
-              mountOptions = ["noatime"];
+              mountOptions = [ "noatime" ];
             };
           };
         };

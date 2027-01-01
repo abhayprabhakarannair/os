@@ -1,4 +1,4 @@
-{osConfig, theme, ...}: {
+{ osConfig, theme, ... }: {
   programs.librewolf = {
     enable = true;
 

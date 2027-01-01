@@ -1,9 +1,16 @@
-{pkgs, theme, user, ...}: let
+{
+  pkgs,
+  theme,
+  user,
+  ...
+}:
+let
   session = pkgs.writeShellScript "start-mango" ''
     export XDG_SESSION_TYPE=wayland
     exec ${pkgs.mango}/bin/mango
   '';
-in {
+in
+{
   # Caps Lock is Ctrl in the login screen and consoles, mango.conf does the desktop
   services.xserver.xkb.options = "ctrl:nocaps";
   console.useXkbConfig = true;
@@ -11,7 +18,7 @@ in {
   programs.dconf.enable = true;
 
   programs.mango.enable = true;
-  systemd.packages = [pkgs.mango];
+  systemd.packages = [ pkgs.mango ];
 
   services.greetd = {
     useTextGreeter = true;

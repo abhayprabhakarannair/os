@@ -1,7 +1,17 @@
-{lib, theme, ...}: let
+{ lib, theme, ... }:
+let
   inherit (theme) ansi;
-  inherit (theme.palette) base panel inactive focus muted text bright;
-in {
+  inherit (theme.palette)
+    base
+    panel
+    inactive
+    focus
+    muted
+    text
+    bright
+    ;
+in
+{
   home.sessionVariables.TERMINAL = "kitty";
 
   programs.kitty = {
@@ -21,6 +31,7 @@ in {
       active_border_color = "#${focus}";
       inactive_border_color = "#${inactive}";
       window_padding_width = 2;
-    } // builtins.listToAttrs (lib.imap0 (i: c: lib.nameValuePair "color${toString i}" "#${c}") ansi);
+    }
+    // builtins.listToAttrs (lib.imap0 (i: c: lib.nameValuePair "color${toString i}" "#${c}") ansi);
   };
 }

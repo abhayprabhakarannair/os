@@ -1,14 +1,23 @@
-{pkgs, theme, ...}: let
-  inherit (theme.palette) base panel inactive focus text bright alert;
+{ pkgs, theme, ... }:
+let
+  inherit (theme.palette)
+    base
+    panel
+    inactive
+    focus
+    text
+    bright
+    alert
+    ;
 
   # Four styles only, the full package is 1.2 GB
-  iosevka = pkgs.runCommandLocal "iosevka-term" {} ''
+  iosevka = pkgs.runCommandLocal "iosevka-term" { } ''
     install -Dm444 -t $out/share/fonts \
       ${pkgs.nerd-fonts.iosevka-term}/share/fonts/truetype/NerdFonts/IosevkaTerm/IosevkaTermNerdFont-{Regular,Italic,Bold,BoldItalic}.ttf
   '';
 
   # Prebuilt Papirus with grey folders. Its own color option takes minutes to build.
-  papirus = pkgs.runCommandLocal "papirus-grey" {} ''
+  papirus = pkgs.runCommandLocal "papirus-grey" { } ''
     mkdir -p $out/share/icons && cd $out/share/icons
     cp -r --no-preserve=mode ${pkgs.papirus-icon-theme}/share/icons/Papirus{,-Dark} .
     find Papirus/*/places ! -name '*-blue*' -lname '*-blue*' | while read -r link; do
@@ -17,7 +26,8 @@
     done
     sed -i 's/#333333/#9e9e9e/' Papirus/*/devices/computer.svg # Too dark to see
   '';
-in {
+in
+{
   imports = [
     ./mango
     ./clipboard.nix
@@ -25,13 +35,20 @@ in {
     ./wallpaper.nix
   ];
 
-  home.packages = [iosevka pkgs.jq pkgs.libnotify]; # Last two for menu.sh
-  fonts.fontconfig.defaultFonts.monospace = ["IosevkaTerm Nerd Font"];
+  home.packages = [
+    iosevka
+    pkgs.jq
+    pkgs.libnotify
+  ]; # Last two for menu.sh
+  fonts.fontconfig.defaultFonts.monospace = [ "IosevkaTerm Nerd Font" ];
 
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
   gtk = {
     enable = true;
-    font = {name = "monospace"; size = 11;};
+    font = {
+      name = "monospace";
+      size = 11;
+    };
     iconTheme = {
       name = "Papirus-Dark";
       package = papirus;
@@ -42,8 +59,14 @@ in {
   programs.fuzzel = {
     enable = true;
     settings = {
-      main = {terminal = "kitty -e"; icon-theme = "Papirus-Dark";};
-      border = {width = 2; radius = 0;};
+      main = {
+        terminal = "kitty -e";
+        icon-theme = "Papirus-Dark";
+      };
+      border = {
+        width = 2;
+        radius = 0;
+      };
       colors = {
         background = "${panel}ff";
         text = "${text}ff";
@@ -65,7 +88,10 @@ in {
 
   services.poweralertd = {
     enable = true;
-    extraArgs = ["-i" "line power"]; # Battery only
+    extraArgs = [
+      "-i"
+      "line power"
+    ]; # Battery only
   };
 
   services.udiskie = {
