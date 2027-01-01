@@ -3,5 +3,10 @@ Host github.com
   IdentityFile ~/.ssh/github
   IdentitiesOnly yes
 
+Host mephisto
+  User abhay
+  IdentityFile ~/.ssh/mephisto
+  IdentitiesOnly yes
+
 Host *
   ServerAliveInterval 60
